@@ -114,7 +114,7 @@ function applyLaTuksBranding(root=document.body){
   document.title='La Tuks · Arte, creatividad y amor propio';
   document.querySelectorAll('.shop-music-detail .shop-instagram').forEach(link=>{link.href='https://www.instagram.com/la_tuks/';link.textContent='Comprar por Instagram @la_tuks'});
 }
-addEventListener('DOMContentLoaded',()=>{applyLaTuksBranding();new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>applyLaTuksBranding(node)))).observe(document.body,{childList:true,subtree:true})});
+addEventListener('DOMContentLoaded',()=>applyLaTuksBranding());
 
 function drawIdeaSpark(x,y){const radius=window.BunnyMobile?.isMobile()?13:11;ctx.save();ctx.fillStyle='#4d244f';ctx.beginPath();ctx.arc(x,y,radius+2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffcb38';ctx.strokeStyle='#fff5d6';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x,y-radius);ctx.lineTo(x+radius*.38,y-radius*.38);ctx.lineTo(x+radius,y);ctx.lineTo(x+radius*.38,y+radius*.38);ctx.lineTo(x,y+radius);ctx.lineTo(x-radius*.38,y+radius*.38);ctx.lineTo(x-radius,y);ctx.lineTo(x-radius*.38,y-radius*.38);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(x-2,y-3,4,4);ctx.restore()}
 function drawIdeaTree(x,y){ctx.save();ctx.fillStyle='#93efd137';ctx.beginPath();ctx.arc(x,y,50,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#2e907455';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,50,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#916447';ctx.fillRect(x-3,y,6,13);for(const[dx,dy,r]of[[-7,-4,9],[7,-4,9],[0,-11,10]]){ctx.fillStyle=dx<0?'#51ad8b':'#79d2a7';ctx.beginPath();ctx.arc(x+dx,y+dy,r,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#b0f3bd';ctx.beginPath();ctx.arc(x-4,y-14,3,0,Math.PI*2);ctx.fill();ctx.restore()}
