@@ -15,7 +15,7 @@ function route(){
   const requested=view;
   if(view==='podcast'||view==='news'||view==='episodios')view='inicio';
   if(['agency','proyectos'].includes(view))view='about';
-  if(!['inicio','projects','tienda','play','about','events','australia','peru','usa','fuel','juego','city','blocks','match','explorar','proyectos','episodios','productora'].includes(view))view='inicio';
+  if(!['inicio','blog','projects','tienda','play','about','events','australia','peru','usa','fuel','juego','city','blocks','match','explorar','proyectos','episodios','productora'].includes(view))view='inicio';
   const name=view==='events'?'explorar':view,navName=['australia','peru','usa','fuel','juego','city','blocks','match'].includes(name)?'projects':(['explorar'].includes(name)?'projects':name);
   document.body.dataset.page=name;document.body.dataset.view=view;
   $$('.page').forEach(el=>el.hidden=el.id!==name);
