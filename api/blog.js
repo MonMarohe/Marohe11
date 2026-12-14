@@ -8,11 +8,11 @@ const INDEX = 'welcome-mate:blog:index:v1';
 const covers = new Set(["assets/blog/post-mvlnktwz.jpg","assets/blog/post-mvlnnsmu.jpg",'assets/about-block-bunny.jpg','assets/build-world-kit.jpg','assets/boba-taro-classic.jpg','assets/parfait.jpg','assets/episodio-lima.png','assets/club-polimata-banner.jpg','assets/clothing-peru.jpg','assets/welcome-mate-boba-purple.jpg','assets/welcome-mate-boba-matcha.jpg','assets/welcome-mate-boba-pixel.jpg','assets/welcome-mate-kit-matcha.jpg','assets/welcome-mate-kit-purple.jpg']);
 const json = (res,status,data) => { res.statusCode=status; res.setHeader('Content-Type','application/json; charset=utf-8'); res.end(JSON.stringify(data)); };
 const settings = () => {
-  // Both private dashboards intentionally share the password the owner manages in Vercel.
+  // The Blog can use its own private password without changing the newsletter panel.
   const base=(process.env.BLOG_SUPABASE_URL||'').replace(/\/$/,'');
   const secret=process.env.BLOG_SUPABASE_SECRET;
   const external=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base)&&!!secret;
-  return {base,secret,external,password:process.env.NEWSLETTER_ADMIN_PASSWORD || process.env.BLOG_ADMIN_PASSWORD};
+  return {base,secret,external,password:process.env.BLOG_ADMIN_PASSWORD || process.env.NEWSLETTER_ADMIN_PASSWORD};
 };
 const configured = config => config.external && (config.password || '').length >= 16;
 const attempts=new Map();
