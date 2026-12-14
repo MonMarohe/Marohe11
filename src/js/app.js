@@ -13,10 +13,10 @@ function route(){
   let view=hashParts[0];
   const productId=view==='projects'&&/^[a-z0-9-]+$/.test(hashParts[1]||'')?`producto-${hashParts[1]}`:null;
   const requested=view;
-  if(view==='podcast'||view==='news'||view==='episodios'||view==='blog')view='inicio';
+  if(view==='podcast'||view==='news'||view==='episodios')view='inicio';
   if(['agency','proyectos'].includes(view))view='about';
   if(!['inicio','projects','tienda','play','about','events','australia','peru','usa','fuel','juego','city','blocks','match','explorar','proyectos','episodios','productora'].includes(view))view='inicio';
-  const name=view==='events'?'explorar':view,navName=name==='blog'?'news':['australia','peru','usa','fuel','juego','city','blocks','match'].includes(name)?'projects':(['explorar'].includes(name)?'projects':name);
+  const name=view==='events'?'explorar':view,navName=['australia','peru','usa','fuel','juego','city','blocks','match'].includes(name)?'projects':(['explorar'].includes(name)?'projects':name);
   document.body.dataset.page=name;document.body.dataset.view=view;
   $$('.page').forEach(el=>el.hidden=el.id!==name);
   const storeCategory=name==='projects'?(['teatro','crush'].includes(hashParts[1])?'teatro':['libro','amazonicare','brands','marohe-club'].includes(hashParts[1])?'libro':['bubble-tea','tukituks'].includes(hashParts[1])?'bubble-tea':null):null;

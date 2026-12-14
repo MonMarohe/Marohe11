@@ -12,7 +12,7 @@ const allowedCovers = new Set(["assets/blog/post-mvlnktwz.jpg","assets/blog/post
   let adminUnlocked = false;
   let adminDestination = 'blog';
   const shareable = post => Boolean(post?.published && (cloudReady || seeds.some(seed=>seed.id===post.id)));
-  const publicPostUrl = post => new URL('/blog/'+encodeURIComponent(post.id),'https://marohe11.vercel.app');
+  const publicPostUrl = post => new URL('/blog/'+encodeURIComponent(post.id),'https://latuks.vercel.app');
   let currentPost = null;
   let uploadedCover = null, uploadGeneration = 0, uploadBusy = false;
   const inlineEditor=window.createBlogImageEditor({canEdit:()=>adminUnlocked,onBusy:busy=>{byId('blog-post-form').querySelector('button[type="submit"]').disabled=busy||uploadBusy;}});

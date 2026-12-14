@@ -2,7 +2,7 @@
 const blogHandler=require('./blog');
 const content=require('../src/js/blog-content');
 
-const ORIGIN='https://marohe11.vercel.app';
+const ORIGIN='https://latuks.vercel.app';
 const escape=value=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 async function publishedPost(id){
  let status=200,body='';
