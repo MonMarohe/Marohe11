@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const root=document.getElementById('play');
- const tabMarkup=`<div class="play-tabs" aria-label="Herramientas Play"><a href="#play/ruletas" data-play="ruletas">RULETAS</a><a href="#play/retos" data-play="retos">RETOS</a><a href="#play/memes" data-play="memes">MEME GENERATOR</a><a href="#explorar" data-play="ar">AR CITY</a><a href="#play/games" data-play="games">VIDEOJUEGOS</a></div>`;
+ const tabMarkup=`<div class="play-tabs" aria-label="Herramientas Play"><a href="#play/games" data-play="games">VIDEOJUEGOS</a><a href="#play/ruletas" data-play="ruletas">RULETAS</a><a href="#play/retos" data-play="retos">RETOS</a><a href="#play/memes" data-play="memes">MEME GENERATOR</a><a href="#explorar" data-play="ar">AR CITY</a></div>`;
  root.innerHTML=`<div class="play-heading"><span class="eyebrow">EL LABORATORIO DE MAROHE</span><h1>CREA. JUEGA. RÍE.</h1><p>Un lugar para jugar con tus ideas y llevarlas al mundo.</p></div>${tabMarkup}
  <section class="play-tool play-catalog" data-tool="games"><h2>VIDEOJUEGOS</h2><p>Diez aventuras. Encuentra tu chispa.</p><div id="play-games"></div></section>
  <section class="play-tool play-retos" data-tool="retos" hidden aria-labelledby="quiz-shelf-title"><span class="play-slogan">PREGUNTA. DESCUBRE. CONECTA.</span><h2 id="quiz-shelf-title">RETOS</h2><p>Dos retos para encender la curiosidad.</p><div id="quiz-root"></div></section>
@@ -12,8 +12,8 @@
  <section class="play-tool" data-tool="memes" hidden><span class="play-slogan">CREA. JUEGA. RÍE.</span><h2>MEME GENERATOR</h2><p>Elige una escena de cine, arte o teatro y escribe tu propia reacción.</p><div class="studio-grid"><div class="studio-controls"><div id="meme-templates" class="template-list"></div><label for="meme-image">Tu propia foto · opcional</label><input id="meme-image" type="file" accept="image/png,image/jpeg,image/webp"><button type="button" id="meme-remove">Quitar imagen</button><label for="meme-top">Texto de arriba</label><input id="meme-top" type="text" maxlength="100" value="CUANDO DICEN QUE EL CINE ES ABURRIDO"><label for="meme-bottom">Texto de abajo</label><input id="meme-bottom" type="text" maxlength="100" value=""><button id="meme-ideas" type="button">Sugerir frases</button><div id="meme-captions" class="caption-ideas" aria-live="polite"></div></div><div class="studio-preview"><canvas id="meme-canvas" width="1024" height="1024" aria-label="Vista previa de tu meme"></canvas><button id="meme-download" type="button">Descargar PNG ↓</button></div></div></section>
  `;
  const gameCatalog=[
-  ['space-run',null,'Misión Rosa','Esquiva robots','Espacio','Guía a una exploradora de pelo rosa y esquiva los láseres de robots espaciales.','space'],
-  ['cow-abduction',null,'Muuu Invasión','Abduce vacas','Órbita','Un alien travieso intenta abducir vacas tan escurridizas como adorables.','cows'],
+  ['space-run','mision-rosa.webp','Misión Rosa','Supervivencia','Espacio','Esquiva drones y láseres. Recoge estrellas y activa tu escudo en el momento justo.',true],
+  ['cow-abduction','muuu-invasion.webp','Muuu Invasión','Contrarreloj','Granja','Atrapa a ocho vacas con el rayo de tu platillo antes de que se acabe el tiempo.',true],
   ['usa','usa-bunny.svg','Welcome Cusco','Aventura por Perú','Cusco','Sigue a la alpaca por terrazas de piedra inspiradas en Machu Picchu, Cusco.'],
   ['fuel','lima-bunny.svg','Welcome Lima','Plataformas','Lima','Salta entre letreros chicha y descubre nuevos caminos.'],
   ['peru','peru-bunny.svg','Welcome Chan Chan','Aventura por Perú','Chan Chan','Recorre los patios de adobe de Chan Chan junto a una alpaca.'],
@@ -23,16 +23,16 @@
   ['blocks','block-bunny.png','Block Mate','Bloques','Construcción','Pieza a pieza, imagina construcciones y patrones inspirados en el Perú.'],
   ['juego','escape-bunny-v3.png','Escape Mate','4 mundos','Aventura','Abre caminos con Mate por mundos inspirados en la costa, la selva y los Andes.']
  ];
- const posterArt=kind=>kind==='space'
-  ? '<div class="game-poster-art game-poster-space" aria-hidden="true"><i class="space-planet"></i><i class="space-star one">✦</i><i class="space-star two">✦</i><i class="space-robot">▣</i><i class="space-girl">●</i></div>'
-  : '<div class="game-poster-art game-poster-cows" aria-hidden="true"><i class="cow-star one">✦</i><i class="cow-star two">✦</i><i class="cow-ufo">⌁</i><i class="cow-beam"></i><i class="cow one">♧</i><i class="cow two">♧</i><i class="cow three">♧</i></div>';
- document.getElementById('play-games').innerHTML=`<div class="poster-row">${gameCatalog.map(([route,image,title,genre,place,description,art],index)=>`<a class="poster-card" href="${art?'#play/games':'#'+route}" ${art?`data-mini-game="${route}"`:''} aria-label="Jugar ${title}"><div class="poster-image ${art?'poster-image-custom':''}">${art?posterArt(art):`<img loading="lazy" decoding="async" src="assets/${image}" alt="Portada de ${title}">`}<span class="poster-number">${String(index+1).padStart(2,'0')}</span><span class="poster-play" aria-hidden="true"><span>▶</span></span></div><div class="poster-meta"><strong>JUGAR</strong><span>${genre}</span><span>${place}</span></div><h3>${title}</h3><p>${description}</p></a>`).join('')}</div>`;
- document.querySelectorAll('[data-mini-game]').forEach(card=>card.addEventListener('click',event=>{
-  event.preventDefault();
-  window.LaTuksMiniGames?.open(card.dataset.miniGame);
- }));
+ const posters=document.getElementById('play-games');
+ posters.innerHTML=`<div class="poster-row">${gameCatalog.map(([route,image,title,genre,place,description,mini],index)=>`
+  <a class="poster-card" href="#${mini?'play/games':route}" ${mini?`data-mini-game="${route}" aria-haspopup="dialog"`:''} aria-label="Jugar ${title}">
+   <div class="poster-image"><img loading="lazy" decoding="async" src="assets/${image}" alt="Portada de ${title}">
+    <span class="poster-number">${String(index+1).padStart(2,'0')}</span><span class="poster-play" aria-hidden="true"><span>▶</span></span>
+   </div>
+   <div class="poster-meta"><strong>JUGAR</strong><span>${genre}</span><span>${place}</span></div><h3>${title}</h3><p>${description}</p>
+  </a>`).join('')}</div>`;
  const ar=document.getElementById('explorar');ar.insertAdjacentHTML('afterbegin',tabMarkup);
- function sync(){const isPlay=location.hash.split('/')[0]==='#play';const requested=location.hash.split('/')[1],key=['games','memes','retos','ruletas'].includes(requested)?requested:'ruletas';root.querySelectorAll('[data-tool]').forEach(el=>el.hidden=el.dataset.tool!==key);document.querySelectorAll('[data-play]').forEach(a=>{if(a.dataset.play===(isPlay?key:'ar'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+ function sync(){const isPlay=location.hash.split('/')[0]==='#play';const requested=location.hash.split('/')[1],key=['games','memes','retos','ruletas'].includes(requested)?requested:'games';root.querySelectorAll('[data-tool]').forEach(el=>el.hidden=el.dataset.tool!==key);document.querySelectorAll('[data-play]').forEach(a=>{if(a.dataset.play===(isPlay?key:'ar'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
  addEventListener('hashchange',sync);sync();route();
  const get=id=>document.getElementById(id);
  const templates=[['Cine','assets/meme-cine.png'],['Arte','assets/blog/post-mvlnnsmu.jpg'],['Teatro','assets/crush-02.jpg']];

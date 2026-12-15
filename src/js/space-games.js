@@ -1,120 +1,312 @@
 'use strict';
+
 (() => {
-  let frame=0;
-  let keys=new Set();
-  let active=null;
-  let dialog;
-  let canvas;
-  let title;
-  let description;
-  let status;
-  let startButton;
+  const engine = window.LaTuksSpaceEngine;
+  const icons = {
+    sound: '<path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8M18 5q7 7 0 14"/>',
+    mute: '<path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/>',
+    close: '<path d="M5 5l14 14M5 19 19 5"/>',
+    pause: '<path stroke-width="4" d="M8 5v14m8-14v14"/>',
+    resume: '<path fill="currentColor" d="M6 4v16l13-8z"/>',
+    reset: '<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>',
+    beam: '<path d="M12 21V3M5 10l7-7 7 7M5 17l7-7 7 7"/>',
+    shield: '<path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/>'
+  };
+  const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24">' + icons[name] + '</svg>';
+  const modal = document.createElement('dialog');
+  modal.className = 'mini-game-dialog';
+  modal.setAttribute('aria-labelledby', 'mini-game-title');
+  modal.innerHTML = `
+    <div class="mini-game-shell">
+      <div class="mini-game-top">
+        <h2 id="mini-game-title"></h2>
+        <button type="button" class="mg-audio"></button>
+        <button type="button" class="mg-pause"></button>
+        <button type="button" class="mg-reset" aria-label="Reiniciar partida" title="Reiniciar">${icon('reset')}</button>
+        <button type="button" class="mg-close" aria-label="Cerrar videojuego" title="Cerrar">${icon('close')}</button>
+      </div>
+      <div class="mg-hud">
+        <div><span></span><b></b></div><div><span></span><b></b></div><div><span>Récord</span><b></b></div>
+      </div>
+      <div class="mg-field">
+        <canvas class="mini-game-canvas" tabindex="0" aria-describedby="mg-instructions"></canvas>
+        <div class="mg-message" role="status"><strong></strong><span></span></div>
+      </div>
+      <div class="mg-controls">
+        <p id="mg-instructions"></p>
+        <button type="button" class="mg-play"></button>
+        <button type="button" class="mg-action" aria-keyshortcuts="Space"><span></span><b></b></button>
+      </div>
+    </div>`;
+  document.body.append(modal);
+  const get = selector => modal.querySelector(selector);
+  const canvas = get('canvas'), play = get('.mg-play'), action = get('.mg-action');
+  const pause = get('.mg-pause'), reset = get('.mg-reset'), audio = get('.mg-audio');
+  const message = get('.mg-message'), instructions = get('#mg-instructions');
+  const stats = [...modal.querySelectorAll('.mg-hud b')];
+  const keys = new Set();
+  const setText = (el, value) => {
+    if (el.textContent !== String(value)) el.textContent = value;
+  };
+  const keyCodes = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD','Space'];
+  let phase = 'closed', state, art, farm, kind, width, best, loadId = 0;
+  let pointer = null, actionId = null, tapped = false;
+  let frame = 0, previous = 0, accumulator = 0;
+  let soundOn = false, audioCtx;
 
-  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-  const random=(min,max)=>min+Math.random()*(max-min);
-
-  function setup(){
-    if(dialog)return;
-    dialog=document.createElement('dialog');
-    dialog.className='mini-game-dialog';
-    dialog.innerHTML=`<div class="mini-game-shell"><header><div><span class="eyebrow">LA TUKS · VIDEOJUEGOS</span><h2 id="mini-game-title"></h2></div><button type="button" class="mini-game-close" aria-label="Cerrar videojuego">×</button></header><p id="mini-game-description"></p><canvas class="mini-game-canvas" width="900" height="520" aria-label="Área de juego"></canvas><div class="mini-game-bottom"><p id="mini-game-status" aria-live="polite"></p><button type="button" class="mini-game-restart">Jugar de nuevo ↻</button></div><p class="mini-game-help">Usa las flechas o WASD. En celular, toca a la izquierda o derecha del juego.</p></div>`;
-    document.body.append(dialog);
-    canvas=dialog.querySelector('canvas');
-    title=dialog.querySelector('#mini-game-title');
-    description=dialog.querySelector('#mini-game-description');
-    status=dialog.querySelector('#mini-game-status');
-    startButton=dialog.querySelector('.mini-game-restart');
-    dialog.querySelector('.mini-game-close').onclick=()=>dialog.close();
-    dialog.addEventListener('close',stop);
-    startButton.onclick=()=>start(active?.kind);
-    canvas.addEventListener('pointerdown',event=>{
-      const bounds=canvas.getBoundingClientRect();
-      const isLeft=event.clientX-bounds.left<bounds.width/2;
-      keys.add(isLeft?'ArrowLeft':'ArrowRight');
-      setTimeout(()=>{keys.delete('ArrowLeft');keys.delete('ArrowRight');},180);
-    });
+  // Short synthesized effects, opt-in and independent of the simulation.
+  function tone(type) {
+    if (!soundOn || !audioCtx) return;
+    const notes = { lock: [315, 790], dock: [690, 1240], hit: [205, 55], star: [740, 1410],
+      shield: [290, 930], block: [580, 210], beam: [144, 330], wave: [320, 550], start: [440, 880] }[type];
+    if (!notes) return;
+    const osc = audioCtx.createOscillator(), amp = audioCtx.createGain();
+    const t = audioCtx.currentTime, end = t + (type === 'lock' ? .85 : .21);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(notes[0], t);
+    osc.frequency.exponentialRampToValueAtTime(notes[1], end);
+    amp.gain.setValueAtTime(.001, t);
+    amp.gain.linearRampToValueAtTime(.1, t + .015);
+    amp.gain.exponentialRampToValueAtTime(.001, end);
+    osc.connect(amp).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(end);
   }
 
-  function stop(){
-    cancelAnimationFrame(frame);
-    frame=0;
+  function label(button, name, glyph) {
+    button.setAttribute('aria-label', name);
+    button.title = name;
+    button.innerHTML = icon(glyph);
+  }
+  function soundLabel() {
+    label(audio, soundOn ? 'Silenciar' : 'Activar sonido', soundOn ? 'sound' : 'mute');
+  }
+  audio.hidden = !window.AudioContext;
+  soundLabel();
+  audio.onclick = () => {
+    soundOn = !soundOn;
+    if (soundOn) {
+      audioCtx ||= new AudioContext();
+      audioCtx.resume();
+      tone('start');
+    } else audioCtx.suspend();
+    soundLabel();
+    if (phase === 'running') canvas.focus({preventScroll:true});
+  };
+
+  function clearInput() {
     keys.clear();
+    pointer = null;
+    actionId = null;
+    tapped = false;
   }
-  addEventListener('keydown',event=>{
-    if(!dialog?.open)return;
-    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','a','d','w','s','A','D','W','S'].includes(event.key)){
-      event.preventDefault();keys.add(event.key);
+
+  function input() {
+    const held = (a, b) => Number(keys.has(a) || keys.has(b));
+    const cmd = {
+      x: held('ArrowRight','KeyD') - held('ArrowLeft','KeyA'),
+      y: held('ArrowDown','KeyS') - held('ArrowUp','KeyW'),
+      action: tapped || actionId !== null || keys.has('Space') || (farm && held('ArrowDown','KeyS'))
+    };
+    if (pointer) {
+      cmd.x = (pointer.x - state.player.x) / 12;
+      cmd.y = (pointer.y - state.player.y) / 12;
     }
+    tapped = false;
+    return cmd;
+  }
+
+  function point(event) {
+    const bounds = canvas.getBoundingClientRect();
+    pointer = { id: event.pointerId, x: (event.clientX - bounds.left) * width / bounds.width,
+      y: (event.clientY - bounds.top) * 540 / bounds.height - (event.pointerType === 'touch' ? 54 : 0) };
+  }
+  canvas.onpointerdown = event => {
+    if (phase !== 'running' || pointer || event.button !== 0) return;
+    canvas.setPointerCapture(event.pointerId);
+    point(event);
+  };
+  canvas.onpointermove = event => {
+    if (pointer?.id === event.pointerId) point(event);
+  };
+  canvas.onlostpointercapture = event => {
+    if (pointer?.id === event.pointerId) pointer = null;
+  };
+  action.onpointerdown = event => {
+    if (phase !== 'running' || event.button !== 0) return;
+    action.setPointerCapture(event.pointerId);
+    actionId = event.pointerId;
+    tapped = true;
+  };
+  action.onlostpointercapture = event => {
+    if (actionId === event.pointerId) actionId = null;
+  };
+  action.onclick = event => {
+    if (event.detail === 0) tapped = true;
+    canvas.focus({preventScroll:true});
+  };
+  modal.oncontextmenu = event => {
+    if (phase === 'running') event.preventDefault();
+  };
+  modal.onkeydown = event => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.code === 'KeyP' && !event.repeat && !pause.disabled) {
+      togglePause();
+      return;
+    }
+    if (phase !== 'running' || !keyCodes.includes(event.code)) return;
+    if (event.target.closest('.mini-game-top') && event.code === 'Space') return;
+    event.preventDefault();
+    keys.add(event.code);
+    if (event.code === 'Space' && !event.repeat) tapped = true;
+  };
+  modal.onkeyup = event => keys.delete(event.code);
+
+  function hud() {
+    setText(stats[0], farm ? state.score + ' / ' + engine.herdGoal : String(state.score).padStart(5, '0'));
+    setText(stats[1], farm ? Math.ceil(state.remaining) + ' s' : '♥'.repeat(state.lives) + '♡'.repeat(3 - state.lives));
+    stats[1].classList.toggle('mg-urgent', farm && state.remaining < 8);
+    setText(stats[2], farm ? (best ? best.toFixed(1) + ' s' : '—') : String(best).padStart(5, '0'));
+    const using = farm ? state.beam : state.shield > 0;
+    const pct = using ? (farm ? (state.lift?.progress || state.pulse / .85) : state.shield / 2)
+      : (1 - state.cooldown / (farm ? .65 : 8));
+    action.style.setProperty('--charge', Math.round(pct * 100) + '%');
+    const actionText = using ? (farm ? (state.lift ? 'Subiendo' : 'Buscando') : 'Activo')
+      : state.cooldown ? (farm ? 'Recarga' : Math.ceil(state.cooldown) + ' s') : farm ? 'Rayo' : 'Escudo';
+    setText(action.lastElementChild, actionText);
+  }
+
+  function screen(next, heading = '', copy = '') {
+    cancelAnimationFrame(frame);
+    clearInput();
+    phase = next;
+    const running = phase === 'running', paused = phase === 'paused';
+    modal.dataset.phase = phase;
+    pause.disabled = reset.disabled = !(running || paused);
+    label(pause, paused ? 'Reanudar' : 'Pausar', paused ? 'resume' : 'pause');
+    message.hidden = !heading;
+    setText(message.firstElementChild, heading);
+    setText(message.lastElementChild, copy);
+    action.hidden = !running;
+    play.hidden = running || phase === 'loading';
+    setText(play, ({error:'Reintentar',ready:'Jugar ▶',paused:'Continuar ▶',end:'Otra partida ↻'})[next] || '');
+    const aim = farm ? 'Abduce 8 vacas en 40 segundos. Basta con que el rayo las alcance.'
+      : 'Esquiva los robots y sus disparos. Cada estrella suma 50 puntos y recarga tu escudo.';
+    const controls = farm ? 'Arrastra o usa ← → para moverte. Pulsa Rayo o la barra espaciadora.'
+      : 'Arrastra o usa las flechas para volar. Pulsa Escudo o la barra espaciadora.';
+    setText(instructions, next === 'ready' ? aim : controls);
+    if (!modal.open) return;
+    if (running) {
+      canvas.focus({preventScroll:true});
+      previous = performance.now();
+      accumulator = 0;
+      frame = requestAnimationFrame(tick);
+    } else if (!play.hidden) play.focus({preventScroll:true});
+  }
+
+  function finish() {
+    const won = farm && state.score >= engine.herdGoal;
+    const record = farm ? won && (!best || state.time < best) : state.score > best;
+    if (record) {
+      best = farm ? state.time : state.score;
+      try { localStorage.setItem('latuks-best-' + kind, String(best)); } catch {}
+    }
+    hud();
+    const title = farm ? (won ? '¡Todas a bordo!' : '¡Se acabó el tiempo!') : 'Fin de la misión';
+    const result = farm ? state.score + ' de 8 vacas en ' + state.time.toFixed(1) + ' s'
+      : state.score + ' puntos · Oleada ' + state.wave + ' · ' + state.collected + ' ★';
+    screen('end', title, result + (record ? ' · ¡Nuevo récord!' : ''));
+  }
+
+  function tick(now) {
+    if (phase !== 'running' || !modal.open) return;
+    accumulator += Math.min(.1, Math.max(0, now - previous) / 1000);
+    previous = now;
+    while (accumulator >= 1/60 && !state.done) {
+      engine.step(state, input(), 1/60);
+      if (state.events.length) {
+        art.effects(state);
+        state.events.forEach(event => tone(event.type));
+      }
+      accumulator -= 1/60;
+    }
+    art.draw(state);
+    hud();
+    if (state.done) finish();
+    else frame = requestAnimationFrame(tick);
+  }
+
+  function start() {
+    state = engine.create(kind, width);
+    art.reset();
+    tone('start');
+    screen('running');
+  }
+  function togglePause() {
+    if (phase === 'running') screen('paused', 'Pausa', 'Tu partida sigue aquí.');
+    else if (phase === 'paused') screen('running');
+  }
+  pause.onclick = togglePause;
+  reset.onclick = start;
+  get('.mg-close').onclick = () => modal.close();
+  play.onclick = () => {
+    if (phase === 'error') openGame(kind);
+    else if (phase === 'paused') togglePause();
+    else start();
+  };
+  addEventListener('blur', () => { if (phase === 'running') togglePause(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && phase === 'running') togglePause();
   });
-  addEventListener('keyup',event=>keys.delete(event.key));
+  addEventListener('hashchange', () => { if (modal.open) modal.close(); });
+  modal.onclose = () => {
+    if (modal.open) return;
+    loadId++;
+    cancelAnimationFrame(frame);
+    clearInput();
+    phase = 'closed';
+    state = art = null;
+  };
 
-  function context(){
-    const ctx=canvas.getContext('2d');
-    const scale=Math.min(canvas.clientWidth/canvas.width||1,canvas.clientHeight/canvas.height||1);
-    ctx.setTransform(1,0,0,1,0,0);
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    return {ctx,scale};
+  async function openGame(route) {
+    const token = ++loadId;
+    kind = route;
+    farm = kind === 'cow-abduction';
+    width = innerWidth < 640 && innerHeight > innerWidth ? 540 : 960;
+    const title = farm ? 'Muuu Invasión' : 'Misión Rosa';
+    modal.dataset.game = kind;
+    modal.style.setProperty('--ratio', width / 540);
+    setText(get('h2'), title);
+    setText(stats[0].previousElementSibling, farm ? 'Vacas' : 'Puntos');
+    setText(stats[1].previousElementSibling, farm ? 'Tiempo' : 'Vidas');
+    setText(stats[2].previousElementSibling, farm ? 'Mejor tiempo' : 'Récord');
+    action.firstElementChild.innerHTML = icon(farm ? 'beam' : 'shield');
+    action.setAttribute('aria-label', farm ? 'Activar rayo' : 'Activar escudo');
+    canvas.setAttribute('aria-label', 'Jugar a ' + title);
+    canvas.width = width;
+    canvas.height = 540;
+    best = 0;
+    try { best = Number(localStorage.getItem('latuks-best-' + kind)) || 0; } catch {}
+    state = engine.create(kind, width);
+    hud();
+    screen('loading', 'Preparando la partida…');
+    if (!modal.open) modal.showModal();
+    try {
+      const painter = await window.LaTuksSpaceArt.create(canvas, farm, width);
+      if (!modal.open || token !== loadId) return;
+      art = painter;
+      art.draw(state, true);
+      screen('ready');
+    } catch (error) {
+      if (token === loadId && modal.open) screen('error', 'No se pudo cargar el juego', 'Revisa tu conexión y vuelve a intentarlo.');
+    }
   }
-  function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
-  function text(ctx,text,x,y,size,color='#fff'){ctx.fillStyle=color;ctx.font=`800 ${size}px Arial`;ctx.textAlign='center';ctx.fillText(text,x,y);}
 
-  function drawPinkExplorer(ctx,p){
-    ctx.save();ctx.translate(p.x,p.y);
-    ctx.fillStyle='#fde9ee';ctx.beginPath();ctx.arc(0,-20,14,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#ff5fa8';ctx.beginPath();ctx.arc(-3,-25,17,Math.PI*.85,Math.PI*2.05);ctx.fill();
-    ctx.fillStyle='#d7c6ff';roundRect(ctx,-14,-5,28,37,10);ctx.fill();
-    ctx.fillStyle='#fff';roundRect(ctx,-18,27,13,10,4);ctx.fill();roundRect(ctx,5,27,13,10,4);ctx.fill();
-    ctx.fillStyle='#38204e';ctx.fillRect(-7,-22,4,4);ctx.fillRect(5,-22,4,4);ctx.restore();
-  }
-  function drawRobot(ctx,robot){
-    ctx.save();ctx.translate(robot.x,robot.y);ctx.fillStyle='#b4e4eb';roundRect(ctx,-18,-16,36,33,8);ctx.fill();
-    ctx.fillStyle='#1e3152';roundRect(ctx,-12,-9,24,12,4);ctx.fill();ctx.fillStyle='#ff77b8';ctx.fillRect(-7,-5,4,4);ctx.fillRect(4,-5,4,4);
-    ctx.strokeStyle='#b4e4eb';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(0,-27);ctx.stroke();ctx.fillStyle='#ffdd70';ctx.beginPath();ctx.arc(0,-29,4,0,Math.PI*2);ctx.fill();ctx.restore();
-  }
-  function startSpace(){
-    const state={kind:'space',player:{x:450,y:440},robots:[],shots:[],time:0,last:performance.now(),over:false};
-    active=state;
-    title.textContent='Misión Rosa';description.textContent='Esquiva robots y sus láseres. Sobrevive todo lo que puedas.';
-    const tick=now=>{
-      if(active!==state||!dialog.open)return;
-      const dt=Math.min(.04,(now-state.last)/1000);state.last=now;state.time+=dt;
-      const left=keys.has('ArrowLeft')||keys.has('a')||keys.has('A');const right=keys.has('ArrowRight')||keys.has('d')||keys.has('D');
-      state.player.x=clamp(state.player.x+(right-left)*360*dt,28,872);
-      if(Math.random()<dt*.7)state.robots.push({x:random(36,864),y:-25,fire:random(.8,1.8)});
-      state.robots.forEach(robot=>{robot.y+=60*dt;robot.fire-=dt;if(robot.fire<0){state.shots.push({x:robot.x,y:robot.y+17});robot.fire=random(.9,1.7);}});
-      state.shots.forEach(shot=>shot.y+=250*dt);state.robots=state.robots.filter(robot=>robot.y<560);state.shots=state.shots.filter(shot=>shot.y<560);
-      if(state.shots.some(shot=>Math.abs(shot.x-state.player.x)<19&&Math.abs(shot.y-state.player.y)<28)){state.over=true;}
-      const {ctx}=context();
-      const bg=ctx.createLinearGradient(0,0,900,520);bg.addColorStop(0,'#100d36');bg.addColorStop(1,'#40265f');ctx.fillStyle=bg;ctx.fillRect(0,0,900,520);
-      for(let i=0;i<38;i++){const x=(i*197)%900,y=(i*83)%500;ctx.fillStyle=i%4?'#fff':'#ff94ce';ctx.globalAlpha=.35+(i%3)*.2;ctx.fillRect(x,y,2,2);}ctx.globalAlpha=1;
-      ctx.fillStyle='#37356f';ctx.beginPath();ctx.arc(790,92,68,0,Math.PI*2);ctx.fill();ctx.fillStyle='#535394';ctx.beginPath();ctx.arc(812,72,18,0,Math.PI*2);ctx.fill();
-      state.robots.forEach(robot=>drawRobot(ctx,robot));ctx.fillStyle='#ffdf50';state.shots.forEach(shot=>{roundRect(ctx,shot.x-3,shot.y-12,6,24,3);ctx.fill();});drawPinkExplorer(ctx,state.player);
-      text(ctx,`TIEMPO ${Math.floor(state.time)} s`,100,42,18,'#ffc7e6');
-      status.textContent=state.over?`¡Un robot te encontró! Duraste ${Math.floor(state.time)} segundos.`:'Esquiva los láseres amarillos.';
-      if(state.over){text(ctx,'MISIÓN PAUSADA',450,245,38,'#fff');return;}
-      frame=requestAnimationFrame(tick);
-    };frame=requestAnimationFrame(tick);
-  }
-  function drawCow(ctx,cow){
-    ctx.save();ctx.translate(cow.x,cow.y);ctx.scale(cow.dir,1);ctx.fillStyle='#fff8ef';roundRect(ctx,-21,-12,42,24,10);ctx.fill();ctx.fillStyle='#382941';ctx.beginPath();ctx.arc(16,-8,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f7a4bc';ctx.beginPath();ctx.arc(22,-4,4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#382941';ctx.lineWidth=3;[-12,9].forEach(x=>{ctx.beginPath();ctx.moveTo(x,10);ctx.lineTo(x,20);ctx.stroke();});ctx.restore();}
-  function startCows(){
-    const cows=Array.from({length:5},(_,i)=>({x:130+i*155,y:390+(i%2)*55,dir:i%2?1:-1,speed:random(45,80),cool:random(0,1)}));
-    const state={kind:'cows',ufo:{x:450},cows,score:0,last:performance.now(),over:false};active=state;
-    title.textContent='Muuu Invasión';description.textContent='Mueve el alien y mantén Espacio para activar el rayo. Las vacas son rápidas.';
-    const tick=now=>{
-      if(active!==state||!dialog.open)return;
-      const dt=Math.min(.04,(now-state.last)/1000);state.last=now;
-      const left=keys.has('ArrowLeft')||keys.has('a')||keys.has('A');const right=keys.has('ArrowRight')||keys.has('d')||keys.has('D');state.ufo.x=clamp(state.ufo.x+(right-left)*330*dt,48,852);
-      const beam=keys.has(' ')||keys.has('ArrowDown')||keys.has('s')||keys.has('S');
-      state.cows.forEach(cow=>{const near=Math.abs(cow.x-state.ufo.x)<145;if(near&&beam){cow.dir=cow.x<state.ufo.x?-1:1;cow.speed=180;}cow.x+=cow.dir*cow.speed*dt;cow.cool-=dt;if(cow.x<20||cow.x>880){cow.dir*=-1;cow.x=clamp(cow.x,20,880);}if(beam&&Math.abs(cow.x-state.ufo.x)<32&&cow.cool<=0){cow.cool=1;state.score++;cow.x=random(50,850);cow.y=random(355,470);}});
-      const {ctx}=context();const bg=ctx.createLinearGradient(0,0,0,520);bg.addColorStop(0,'#121133');bg.addColorStop(.7,'#37205f');bg.addColorStop(.7,'#5e508a');bg.addColorStop(1,'#8c7cb5');ctx.fillStyle=bg;ctx.fillRect(0,0,900,520);
-      for(let i=0;i<28;i++){ctx.fillStyle=i%3?'#fff':'#93ffe7';ctx.fillRect((i*137)%880,30+(i*67)%280,3,3);}
-      if(beam){ctx.fillStyle='#71d8ff44';ctx.beginPath();ctx.moveTo(state.ufo.x-38,116);ctx.lineTo(state.ufo.x+38,116);ctx.lineTo(state.ufo.x+140,520);ctx.lineTo(state.ufo.x-140,520);ctx.closePath();ctx.fill();}
-      state.cows.forEach(cow=>drawCow(ctx,cow));ctx.save();ctx.translate(state.ufo.x,88);ctx.fillStyle='#a8ff5c';ctx.beginPath();ctx.ellipse(0,5,54,20,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d2f0ff';ctx.beginPath();ctx.ellipse(0,-7,25,20,0,Math.PI,0);ctx.fill();ctx.fillStyle='#222244';ctx.beginPath();ctx.arc(-9,-8,4,0,Math.PI*2);ctx.arc(9,-8,4,0,Math.PI*2);ctx.fill();ctx.restore();
-      text(ctx,`VACAS RESCATADAS: ${state.score}`,165,43,18,'#f3ccff');status.textContent=beam?'¡Rayo activado! Las vacas intentan escapar.':'Busca una vaca y mantén Espacio para abducirla.';
-      frame=requestAnimationFrame(tick);
-    };frame=requestAnimationFrame(tick);
-  }
-  function start(kind){stop();if(kind==='cow-abduction')startCows();else startSpace();}
-  window.LaTuksMiniGames={open(kind){setup();dialog.showModal();start(kind);}};
+  document.querySelectorAll('[data-mini-game]').forEach(card => {
+    card.addEventListener('click', event => {
+      event.preventDefault();
+      openGame(card.dataset.miniGame);
+    });
+  });
+  window.LaTuksMiniGames = { open: openGame };
 })();

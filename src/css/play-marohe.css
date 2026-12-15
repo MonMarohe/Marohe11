@@ -63,5 +63,81 @@ a.roulette-cover:focus-visible{outline:3px solid #70dfd1;outline-offset:5px}
 @media(max-width:440px){.roulette-picker{grid-template-columns:minmax(0,310px);justify-content:center}.roulette-cover{min-height:450px;padding:24px}.roulette-cover-scene{min-height:210px}.roulette-cover h3{font-size:36px}.roulette-cover>p{font-size:13px}.mini-slot{padding:10px}.mini-slot i{font-size:31px}.mini-slot b{font-size:8px}.roulette-card-action,.roulette-soon{font-size:11px;padding:10px 16px}}
 @media(prefers-reduced-motion:reduce){.roulette-cover{transition:none}}
 
-/* Original La Tuks mini-game covers and playable canvas overlays. */
-.poster-image-custom{overflow:hidden;background:#231238}.game-poster-art{position:absolute;inset:0;overflow:hidden}.game-poster-art i{position:absolute;font-style:normal}.game-poster-space{background:radial-gradient(circle at 72% 23%,#eab7ff 0 7%,transparent 8%),linear-gradient(145deg,#151139,#5c2c83 64%,#ed73ae)}.space-planet{right:-18%;bottom:-17%;width:72%;height:48%;border-radius:50%;background:#8366bc;box-shadow:inset 10px 12px #bfa8ed}.space-star{color:#fff;font-size:24px}.space-star.one{top:14%;left:17%}.space-star.two{top:37%;right:16%;font-size:15px}.space-robot{right:15%;top:41%;display:grid;place-items:center;width:42px;height:42px;border:3px solid #1b173a;border-radius:11px;background:#ace6e6;color:#273553;font-size:25px;box-shadow:5px 5px 0 #1b173a}.space-girl{left:19%;bottom:17%;display:grid;place-items:center;width:60px;height:60px;border-radius:50% 50% 42% 42%;background:#ff68ab;color:#fff0f5;font-size:30px;box-shadow:0 18px 0 4px #d9ccff}.game-poster-cows{background:linear-gradient(#11143b 0 65%,#5d4f91 65%);}.cow-star{color:#fff;font-size:19px}.cow-star.one{left:16%;top:18%}.cow-star.two{right:16%;top:29%;font-size:27px;color:#a6ffe5}.cow-ufo{top:17%;left:35%;width:31%;height:18%;border:3px solid #1b1643;border-radius:50%;background:#a8ff5c;color:#1b1643;text-align:center;font-size:56px;line-height:11px;box-shadow:0 6px 0 #6cc755}.cow-beam{top:31%;left:42%;width:16%;height:42%;background:linear-gradient(#64dfff8f,transparent);clip-path:polygon(28% 0,72% 0,100% 100%,0 100%)}.cow{bottom:12%;font-size:45px;color:#fff8ee;text-shadow:2px 2px #362443}.cow.one{left:12%}.cow.two{left:43%;bottom:7%;transform:scaleX(-1)}.cow.three{right:10%}.mini-game-dialog{width:min(94vw,960px);max-width:960px;border:0;border-radius:22px;padding:0;background:#1e1430;color:#fff4fb;box-shadow:0 28px 90px #08030ecc}.mini-game-dialog::backdrop{background:#100b1ab8;backdrop-filter:blur(4px)}.mini-game-shell{padding:22px}.mini-game-shell header{display:flex;align-items:start;justify-content:space-between;gap:24px}.mini-game-shell h2{margin:4px 0 0;font:800 clamp(28px,5vw,46px)/1 'Space Grotesk',Arial,sans-serif}.mini-game-shell>p{margin:13px 0 17px;color:#ead7ee;line-height:1.5}.mini-game-close,.mini-game-restart{border:0;border-radius:999px;padding:11px 16px;background:#f08dc2;color:#25152f;font:800 14px/1 Arial,sans-serif;cursor:pointer}.mini-game-close{padding:7px 13px;font-size:25px}.mini-game-canvas{display:block;width:100%;height:auto;border:2px solid #9d7bb6;border-radius:14px;background:#15113a;touch-action:manipulation}.mini-game-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:15px}.mini-game-bottom p{margin:0;min-height:1.4em;font-weight:700}.mini-game-help{font-size:13px!important;color:#cdb6d8!important;margin-bottom:0!important}@media(max-width:620px){.mini-game-shell{padding:15px}.mini-game-shell h2{font-size:29px}.mini-game-bottom{align-items:flex-start;flex-direction:column}.mini-game-canvas{border-radius:10px}.mini-game-close{font-size:21px}}
+/* La Tuks arcade */
+#play-games .poster-number{color:white}
+#play-games .poster-meta strong{color:#08665f}
+#play-games .poster-meta,#play-games .poster-card>p{color:#665772}
+#play-games .poster-card h3{font-size:clamp(17px,1.6vw,22px);font-weight:700}
+
+body:has(.mini-game-dialog[open]){overflow:hidden}
+dialog.mini-game-dialog{
+  --accent:#ff90cf;--tint:#763979;--ratio:1.778;
+  width:min(96vw,1000px,calc((100dvh - 204px) * var(--ratio) + 32px));
+  max-width:none;max-height:98dvh;padding:0;margin:auto;
+  border:1px solid #65597e;border-radius:24px;
+  background:linear-gradient(135deg,#241b3d,#100e23 75%);
+  color:#fff;box-shadow:0 22px 95px #0e041a99;
+  font:600 16px/1.3 'Space Grotesk',Arial,sans-serif;overscroll-behavior:contain
+}
+dialog.mini-game-dialog[data-game="cow-abduction"]{--accent:#89ffe0;--tint:#255c6c}
+.mini-game-dialog::backdrop{background:#0d0a21c9;backdrop-filter:blur(7px)}
+.mini-game-shell{padding:0 15px 15px;user-select:none;-webkit-user-select:none}
+.mini-game-dialog button{
+  display:inline-grid;place-items:center;width:40px;height:40px;padding:0;
+  border:1px solid #ffffff21;border-radius:12px;background:#ffffff0c;color:#fff;
+  touch-action:manipulation;transition:background .15s
+}
+.mini-game-dialog button:disabled{opacity:.34;cursor:default}
+.mini-game-dialog button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mini-game-dialog svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mini-game-top,.mg-controls,.mg-hud{display:flex;align-items:center;gap:8px}
+.mini-game-top{height:66px}
+.mini-game-top h2{flex:1;margin:0;letter-spacing:-.05em;font:700 clamp(19px,3vw,28px)/1.05 'Space Grotesk',Arial,sans-serif;color:#fff}
+.mini-game-top h2:before{content:'✦';margin:0 9px 0 2px;color:var(--accent)}
+.mini-game-top button:not(:disabled):hover{background:#ffffff24}
+.mg-hud{height:46px;justify-content:space-around;background:#09091b;color:#fff;border-radius:14px 14px 0 0}
+.mg-hud>div{display:flex;align-items:center;justify-content:center;gap:10px;flex:1;min-width:0}
+.mg-hud>div+div{border-left:1px solid #403851}
+.mg-hud span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#c9bddf}
+.mg-hud b{font:700 19px/1.1 ui-monospace,Consolas,monospace;color:var(--accent)}
+.mg-hud .mg-urgent{color:#ff9e75}
+.mg-field{position:relative;border-radius:0 0 14px 14px;overflow:hidden;background:#100b25}
+.mini-game-dialog .mini-game-canvas{
+  display:block;width:100%;height:auto;aspect-ratio:var(--ratio);max-height:none;
+  touch-action:none;cursor:crosshair;outline:none
+}
+.mg-message{position:absolute;inset:0;background:#0b0628ac;display:grid;place-content:center;text-align:center;gap:12px;padding:12px}
+.mg-message strong{font-size:clamp(24px,5vw,50px);line-height:1.05;letter-spacing:-.045em;color:white}
+.mg-message span{font-size:clamp(14px,2vw,18px);color:var(--accent)}
+.mg-controls{justify-content:space-between;gap:16px;min-height:62px;padding-top:12px}
+.mg-controls #mg-instructions{font:500 14px/1.45 'DM Sans',Arial,sans-serif;color:#e0d9ef;margin:0;max-width:59ch}
+.mg-controls button{flex:none;width:155px;height:50px;display:flex;justify-content:center;gap:7px;background:var(--accent);color:#170e2e;font-weight:800;border:0;box-shadow:0 3px var(--tint)}
+.mg-controls .mg-action{position:relative;overflow:hidden;touch-action:none;-webkit-touch-callout:none}
+.mg-action span{display:inline-flex}
+.mg-action:after{content:'';position:absolute;bottom:0;left:0;height:5px;width:var(--charge);background:var(--tint)}
+.mg-controls button:active{transform:translateY(2px);box-shadow:none}
+@media(max-width:700px),(max-height:580px){
+  dialog.mini-game-dialog{border-radius:16px;width:min(98vw,calc((100dvh - 199px) * var(--ratio) + 18px))}
+  .mini-game-shell{padding:0 8px 12px}
+  .mini-game-top{height:55px;gap:5px}
+  .mini-game-top h2:before{display:none}
+  .mini-game-top button{width:36px;height:36px}
+  .mg-hud{height:48px;gap:0}
+  .mg-hud>div{flex-direction:column;gap:2px}
+  .mg-hud span{font-size:9px}
+  .mg-hud b{font-size:16px}
+  .mg-controls{gap:10px;padding-top:10px}
+  .mg-controls #mg-instructions{font-size:12px;line-height:1.35}
+  .mg-controls button{width:116px;font-size:14px;height:52px}
+}
+@media(orientation:landscape) and (max-height:580px){
+  dialog.mini-game-dialog{width:min(98vw,calc((100dvh - 72px) * var(--ratio) + 178px))}
+  .mini-game-shell{display:grid;grid-template-columns:minmax(0,1fr) 148px;gap:0 10px;padding:6px 8px}
+  .mini-game-top{grid-column:2;grid-row:1/3;align-self:start;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;height:auto}
+  .mini-game-top h2{grid-column:1/-1;margin:6px 0 12px;text-align:center}
+  .mini-game-top button{width:34px;height:34px}
+  .mg-hud{grid-column:1;grid-row:1}
+  .mg-field{grid-column:1;grid-row:2}
+  .mg-controls{grid-column:2;grid-row:2;flex-direction:column;text-align:center;padding:39px 0 6px;align-self:end}
+  .mg-controls button{width:100%}
+}
