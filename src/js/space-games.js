@@ -164,7 +164,8 @@
 
   function hud() {
     setText(stats[0], farm ? state.score + ' / ' + engine.herdGoal : String(state.score).padStart(5, '0'));
-    setText(stats[1], farm ? Math.ceil(state.remaining) + ' s' : '♥'.repeat(state.lives) + '♡'.repeat(3 - state.lives));
+    setText(stats[1].previousElementSibling, farm ? 'Tiempo' : `Vidas · ★ ${state.collected % engine.starsPerLife}/${engine.starsPerLife}`);
+    setText(stats[1], farm ? Math.ceil(state.remaining) + ' s' : '♥'.repeat(state.lives) + '♡'.repeat(engine.maxLives - state.lives));
     stats[1].classList.toggle('mg-urgent', farm && state.remaining < 8);
     setText(stats[2], farm ? (best ? best.toFixed(1) + ' s' : '—') : String(best).padStart(5, '0'));
     const using = farm ? state.beam : state.shield > 0;
@@ -191,7 +192,7 @@
     play.hidden = running || phase === 'loading';
     setText(play, ({error:'Reintentar',ready:'Jugar ▶',paused:'Continuar ▶',end:'Otra partida ↻'})[next] || '');
     const aim = farm ? 'Abduce 8 vacas en 40 segundos. Basta con que el rayo las alcance.'
-      : 'Esquiva los robots y sus disparos. Cada estrella suma 50 puntos y recarga tu escudo.';
+      : `Esquiva robots y disparos. Cada estrella carga tu escudo. Cada ${engine.starsPerLife} estrellas recuperas una vida.`;
     const controls = farm ? 'Arrastra o usa ← → para moverte. Pulsa Rayo o la barra espaciadora.'
       : 'Arrastra o usa las flechas para volar. Pulsa Escudo o la barra espaciadora.';
     setText(instructions, next === 'ready' ? aim : controls);
@@ -214,7 +215,7 @@
     hud();
     const title = farm ? (won ? '¡Todas a bordo!' : '¡Se acabó el tiempo!') : 'Fin de la misión';
     const result = farm ? state.score + ' de 8 vacas en ' + state.time.toFixed(1) + ' s'
-      : state.score + ' puntos · Oleada ' + state.wave + ' · ' + state.collected + ' ★';
+      : Math.floor(state.time) + ' s · ' + state.score + ' puntos · Oleada ' + state.wave + ' · ' + state.collected + ' ★';
     screen('end', title, result + (record ? ' · ¡Nuevo récord!' : ''));
   }
 
@@ -278,7 +279,6 @@
     modal.style.setProperty('--ratio', width / 540);
     setText(get('h2'), title);
     setText(stats[0].previousElementSibling, farm ? 'Vacas' : 'Puntos');
-    setText(stats[1].previousElementSibling, farm ? 'Tiempo' : 'Vidas');
     setText(stats[2].previousElementSibling, farm ? 'Mejor tiempo' : 'Récord');
     action.firstElementChild.innerHTML = icon(farm ? 'beam' : 'shield');
     action.setAttribute('aria-label', farm ? 'Activar rayo' : 'Activar escudo');

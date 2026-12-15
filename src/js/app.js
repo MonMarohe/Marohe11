@@ -16,7 +16,7 @@ function route(){
   if(view==='podcast'||view==='news'||view==='episodios')view='inicio';
   if(['agency','proyectos'].includes(view))view='about';
   if(!['inicio','blog','projects','tienda','play','about','events','australia','peru','usa','fuel','juego','city','blocks','match','explorar','proyectos','episodios','productora'].includes(view))view='inicio';
-  const name=view==='events'?'explorar':view,navName=['australia','peru','usa','fuel','juego','city','blocks','match'].includes(name)?'projects':(['explorar'].includes(name)?'projects':name);
+  const name=view==='events'?'explorar':view,navName=['australia','peru','usa','fuel','juego','city','blocks','match'].includes(name)?'play':(['explorar'].includes(name)?'projects':name);
   document.body.dataset.page=name;document.body.dataset.view=view;
   $$('.page').forEach(el=>el.hidden=el.id!==name);
   const storeCategory=name==='projects'?(['teatro','crush'].includes(hashParts[1])?'teatro':['libro','amazonicare','brands','marohe-club'].includes(hashParts[1])?'libro':['bubble-tea','tukituks'].includes(hashParts[1])?'bubble-tea':null):null;
@@ -38,13 +38,24 @@ function route(){
   if(product)requestAnimationFrame(()=>{product.focus({preventScroll:true});product.scrollIntoView({behavior:'smooth',block:'center'})});
   else window.scrollTo?.({top:0});
 }
+// The launch button can be replaced by the renderer on the same click.
+document.addEventListener('click', event => {
+  const shell = event.target.closest?.('.game-shell button.primary[id$="start"]')?.closest('.game-shell');
+  if (!shell || document.body.classList.contains('mobile-game')) return;
+  requestAnimationFrame(() => {
+    const rect = shell.getBoundingClientRect();
+    if (rect.height && (rect.top < 0 || rect.bottom > innerHeight)) {
+      shell.scrollIntoView({block:'center', behavior:'instant'});
+    }
+  });
+}, true);
 function updateBrandLabels(){
   // Project labels live in the page markup so they remain clear without JavaScript.
 }
 addEventListener('hashchange',route);
 function renderWorlds(){$('#world-list').innerHTML=worlds.map((w,i)=>`<button class="world-button ${i===current?'selected':''}" data-world="${i}" style="--world-color:${w.color}" ${i>progress.unlocked?'disabled':''}><span class="world-icon">${w.symbol}</span><span><strong>0${i+1} / ${w.name}</strong><small>${w.reward}</small></span><span class="world-state">${progress.won.includes(i)?'✓':i>progress.unlocked?'⌑':'·'}</span></button>`).join('');[...$('#world-list').querySelectorAll('[data-world]')].forEach(b=>b.onclick=()=>{current=Number(b.dataset.world);reset();renderWorlds()})}
 function reset(){state='ready';hearts=3;treeStock=3;collected=0;immuneUntil=0;tick=0;lastDir=[1,0];player={x:1,y:1};trees=[];grid=Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>x===0||y===0||x===COLS-1||y===ROWS-1?1:0));for(let y=2;y<ROWS-2;y+=2)for(let x=2;x<COLS-2;x++){if(x%4!==1&&x!==9)grid[y][x]=1}cubes=[{x:5,y:3},{x:9,y:5},{x:13,y:7},{x:5,y:9}];bombs=[{x:17,y:1},{x:17,y:11},{x:1,y:11}];sparks=new Set();for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(!grid[y][x]&&(x+y)%3===0&&!occupied(cubes,x,y)&&!(x===17&&y===11))sparks.add(key(x,y));total=sparks.size;$('#world-name').textContent=`0${current+1} / ${worlds[current].name.toUpperCase()} · ${worlds[current].place}`;overlay('ready');hud('Recoge las chispas y descubre otra ruta por el Perú.');draw()}
-function overlay(mode){const el=$('#game-overlay');el.hidden=false;const w=worlds[current];let title=`Encuentra tu<br>${w.reward.toLowerCase()}.`,text='Viaja con Mate por mundos inspirados en el Perú.<br>Recoge chispas, empuja cubos para abrir caminos y planta refugios.<br>Esquiva las bombas y llega a la llama al final del recorrido.',button='Comenzar aventura';if(mode==='paused'){title='Una pequeña<br>pausa.';text='El descanso también tiene espacio en tu proceso creativo.<br>Tu mapa y tus ideas siguen aquí.';button='Continuar aventura'}if(mode==='lost'){title='La chispa<br>sigue en ti.';text='El ruido te alcanzó. Puedes probar otra ruta.<br>Los árboles de límites detienen a las bombas cercanas.';button='Volver a intentar'}if(mode==='won'){title=`¡Tu ${w.reward.toLowerCase()}<br>ha despertado!`;text=current===3?'¡Tu fuego creativo está encendido! Reuniste ideas, límites y nuevas rutas.':'Tu impulso creativo encontró otra forma de avanzar. Un nuevo mundo te espera.';button=current===3?'Jugar otra vez':'Explorar el siguiente mundo'}el.innerHTML=`<span class="eyebrow">CAPÍTULO 0${current+1} · ${w.place}</span><h2>${title}</h2><p>${text}</p><button id="start" class="primary">${button} <span>✦</span></button>${mode==='won'?'<a class="game-shop-cta" href="#tienda">Visita el Shop ↗</a>':''}<small>Flechas o WASD · Espacio para plantar · P para pausar</small>`;$('#start').onclick=()=>{if(state==='won'){if(current<3)current++;reset();renderWorlds()}else if(state==='lost')reset();state='playing';el.hidden=true;$('#pause').textContent='Ⅱ';hud('Recoge ideas ✦ · Evita el ruido · Tu fuego está abajo a la derecha.');canvas.focus();draw()}}
+function overlay(mode){const el=$('#game-overlay');el.hidden=false;const w=worlds[current];let title=`Encuentra tu<br>${w.reward.toLowerCase()}.`,text='Recoge las estrellas y empuja las cajas para abrirte paso. Esquiva las bombas y llega a la llama.',button='Jugar ▶';if(mode==='paused'){title='Una pequeña<br>pausa.';text='El descanso también tiene espacio en tu proceso creativo.<br>Tu mapa y tus ideas siguen aquí.';button='Continuar aventura'}if(mode==='lost'){title='La chispa<br>sigue en ti.';text='El ruido te alcanzó. Puedes probar otra ruta.<br>Los árboles de límites detienen a las bombas cercanas.';button='Volver a intentar'}if(mode==='won'){title=`¡Tu ${w.reward.toLowerCase()}<br>ha despertado!`;text=current===3?'¡Tu fuego creativo está encendido! Reuniste ideas, límites y nuevas rutas.':'Tu impulso creativo encontró otra forma de avanzar. Un nuevo mundo te espera.';button=current===3?'Jugar otra vez':'Explorar el siguiente mundo'}el.innerHTML=`<span class="eyebrow">CAPÍTULO 0${current+1} · ${w.place}</span><h2>${title}</h2><p>${text}</p><button id="start" class="primary">${button} <span>✦</span></button>${mode==='won'?'<a class="game-shop-cta" href="#tienda">Visita el Shop ↗</a>':''}<small>Flechas o WASD · Espacio para plantar · P para pausar</small>`;$('#start').onclick=()=>{if(state==='won'){if(current<3)current++;reset();renderWorlds()}else if(state==='lost')reset();state='playing';el.hidden=true;$('#pause').textContent='Ⅱ';hud('Recoge ideas ✦ · Evita el ruido · Tu fuego está abajo a la derecha.');canvas.focus();draw()}}
 function hud(message){$('#lives').textContent='♡ '.repeat(hearts).trim();$('#score').textContent=`${collected} / ${total} ✦`;$('#trees').textContent=treeStock;if(message)$('#game-message').textContent=message}
 function solid(x,y){return !grid[y]||grid[y][x]===undefined||grid[y][x]===1||occupied(trees,x,y)}
 function move(dx,dy){if(state!=='playing')return;lastDir=[dx,dy];const nx=player.x+dx,ny=player.y+dy;if(solid(nx,ny))return;let cube=cubes.find(p=>p.x===nx&&p.y===ny);if(cube){let cx=nx+dx,cy=ny+dy;if(solid(cx,cy)||occupied(cubes,cx,cy)||occupied(bombs,cx,cy)||(cx===17&&cy===11))return;cube.x=cx;cube.y=cy;hud('¡Otra solución! Mover una pieza abre una nueva posibilidad.')}player={x:nx,y:ny};if(sparks.delete(key(nx,ny))){collected++;hud()}collision();if(state==='playing'&&nx===17&&ny===11){if(collected===total)win();else hud(`Faltan ${total-collected} ideas para encender tu fuego creativo. ¡Explora otras rutas!`)}draw()}
@@ -61,7 +72,84 @@ let lastMove=0;addEventListener('keydown',e=>{const target=e.target;if(location.
 let touchStart;canvas.addEventListener('pointerdown',e=>{touchStart=[e.clientX,e.clientY]});canvas.addEventListener('pointerup',e=>{if(!touchStart)return;let dx=e.clientX-touchStart[0],dy=e.clientY-touchStart[1];if(Math.max(Math.abs(dx),Math.abs(dy))>15)steer(...(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]));touchStart=null});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pauseGame()});
 setInterval(()=>{if(state!=='playing'||document.hidden||location.hash!=='#juego')return;tick++;for(const b of bombs){if(trees.some(t=>Math.abs(t.x-b.x)+Math.abs(t.y-b.y)<=2))continue;let options=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:b.x+dx,y:b.y+dy})).filter(p=>!solid(p.x,p.y)&&!occupied(cubes,p.x,p.y)&&!occupied(bombs,p.x,p.y));if(!options.length)continue;if(tick%3===0)options.sort((a,b)=>Math.abs(a.x-player.x)+Math.abs(a.y-player.y)-Math.abs(b.x-player.x)-Math.abs(b.y-player.y));else options.sort(()=>Math.random()-.5);b.x=options[0].x;b.y=options[0].y}collision();draw()},900);
-function draw(){if(!grid)return;const w=worlds[current],portrait=portraitMaze(),width=portrait?620:900,height=portrait?900:620,ox=(width-(portrait?ROWS:COLS)*SIZE)/2,oy=portrait?74:54,point=(x,y)=>[ox+(portrait?y:x)*SIZE,oy+(portrait?x:y)*SIZE];if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;ctx.clearRect(0,0,width,height);ctx.fillStyle=w.floor;ctx.fillRect(0,0,width,height);ctx.strokeStyle='#ffffff28';ctx.lineWidth=1;for(let x=0;x<width;x+=26){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke()}for(let y=0;y<height;y+=26){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke()}ctx.fillStyle='#79645c';ctx.font='11px monospace';ctx.fillText('MAROHE / MAPA DE IDEAS',ox,25);ctx.fillText('N ↑',width-78,35);ctx.fillText(`IDEAS + LÍMITES + FUEGO · ${w.name.toUpperCase()}`,ox,height-30);for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){let[px,py]=point(x,y);if(grid[y][x]){ctx.fillStyle=w.wall;ctx.fillRect(px+2,py+3,SIZE-4,SIZE-4);ctx.fillStyle='#ffffff44';ctx.fillRect(px+2,py+3,SIZE-4,6);ctx.fillStyle='#3b294629';ctx.fillRect(px+SIZE-8,py+9,6,SIZE-10);ctx.strokeStyle='#49364c55';ctx.strokeRect(px+2,py+3,SIZE-4,SIZE-4)}else{ctx.strokeStyle='#8c6b761c';ctx.strokeRect(px,py,SIZE,SIZE)}}for(const s of sparks){let[x,y]=s.split(',').map(Number);drawIdeaSpark(point(x,y)[0]+SIZE/2,point(x,y)[1]+SIZE/2)}for(const c of cubes){let[px,py]=point(c.x,c.y);ctx.fillStyle='#9175c4';ctx.fillRect(px+4,py+5,31,30);ctx.fillStyle='#c2a5e4';ctx.fillRect(px+4,py+5,31,8);ctx.strokeStyle='#4d386b';ctx.strokeRect(px+4,py+5,31,30);ctx.beginPath();ctx.moveTo(px+19,py+13);ctx.lineTo(px+19,py+35);ctx.stroke()}ctx.textAlign='center';for(const t of trees)drawIdeaTree(point(t.x,t.y)[0]+20,point(t.x,t.y)[1]+22);drawCreativeFire(point(17,11)[0]+20,point(17,11)[1]+23);for(const b of bombs){let[px,py]=point(b.x,b.y);px+=20;py+=22;ctx.fillStyle='#282032';ctx.beginPath();ctx.arc(px,py,12,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#44334e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px+6,py-10);ctx.quadraticCurveTo(px+5,py-24,px+14,py-17);ctx.stroke();ctx.fillStyle='#ff94bd';ctx.fillRect(px+13,py-20,4,4);ctx.fillStyle='#ffb4d8';ctx.fillRect(px-6,py-4,4,3);ctx.fillRect(px+3,py-4,4,3);ctx.strokeStyle='#ff5d9d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px-8,py-8);ctx.lineTo(px-2,py-5);ctx.moveTo(px+8,py-8);ctx.lineTo(px+2,py-5);ctx.stroke()}let[px,py]=point(player.x,player.y);if(Date.now()<immuneUntil){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(px+1,py+1,37,37)}if(rabbit.complete&&rabbit.naturalWidth)ctx.drawImage(rabbit,px+3,py+2,33,35);else{ctx.fillStyle='#ff00ef';ctx.fillRect(px+3,py+3,33,33)}ctx.textAlign='start';ctx.lineWidth=1}
+// Draw each chapter with its own floor and wall set, preserving the same grid
+// coordinates when the board switches to portrait on a phone.
+const mazeThemes = [
+  ['#4b2346','#9b493d','#ffbf73','adobe'],
+  ['#062638','#10635d','#87ffca','leaves'],
+  ['#11224e','#335299','#99eeff','crystal'],
+  ['#201345','#593878','#f6b4ff','stone']
+];
+function draw(){
+  if(!grid) return;
+  const portrait=portraitMaze(),width=portrait?620:900,height=portrait?900:620;
+  const ox=(width-(portrait?ROWS:COLS)*SIZE)/2,oy=portrait?74:54;
+  const point=(x,y)=>[ox+(portrait?y:x)*SIZE+SIZE/2,oy+(portrait?x:y)*SIZE+SIZE/2];
+  if(canvas.width!==width) canvas.width=width;
+  if(canvas.height!==height) canvas.height=height;
+  const [shade,light,accent,material]=mazeThemes[current];
+  const art=window.MateArt;
+  const floor=ctx.createRadialGradient(width/2,height/2,40,width/2,height/2,width*.8);
+  floor.addColorStop(0,light);floor.addColorStop(1,shade);
+  ctx.save();
+  ctx.fillStyle=floor;ctx.fillRect(0,0,width,height);
+  for(let i=0;i<180;i++){
+    const x=i*173%width,y=(i*353)%height;
+    ctx.fillStyle=i%3 ? accent+'4c' : '#ffffff58';
+    ctx.fillRect(x,y,3,3);
+    if(i%8===0){ctx.fillRect(x-3,y+1,9,1);ctx.fillRect(x+1,y-3,1,9);}
+  }
+  ctx.textAlign='center';ctx.fillStyle=accent;ctx.font='bold 17px monospace';
+  ctx.fillText('✦  '+worlds[current].name.toUpperCase()+'   /   '+worlds[current].place+'  ✦',width/2,oy-18);
+  ctx.fillStyle='#1b0e3775';ctx.fillRect(ox-4,oy-3,width-ox*2+8,ROWS*SIZE+(portrait?(COLS-ROWS)*SIZE:0)+11);
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+    const [px,py]=point(x,y);
+    if(grid[y][x]){
+      const image=art.image(material);
+      if(image) ctx.drawImage(image,px-SIZE/2,py-SIZE/2,SIZE+.25,SIZE+.25);
+      else {
+        ctx.fillStyle=worlds[current].wall;ctx.fillRect(px-18,py-18,36,36);
+        ctx.fillStyle=accent;ctx.fillRect(px-18,py-18,36,5);
+      }
+    }else{
+      ctx.fillStyle=(x+y)%2?'#ffffff0c':'#10052012';ctx.fillRect(px-19,py-19,38,38);
+    }
+  }
+  for(const s of sparks){
+    const [x,y]=point(...s.split(',').map(Number));
+    if(!art.sprite(ctx,'star',x,y,23,23)) drawIdeaSpark(x,y);
+  }
+  for(const c of cubes){
+    const [x,y]=point(c.x,c.y);
+    if(!art.sprite(ctx,'crate',x,y,36,36)){ctx.fillStyle='#ffaf68';ctx.fillRect(x-15,y-15,30,30);}
+  }
+  for(const t of trees){
+    const [x,y]=point(t.x,t.y);
+    ctx.fillStyle='#57ed9040';ctx.beginPath();ctx.arc(x,y,SIZE*1.5,0,Math.PI*2);ctx.fill();
+    if(!art.sprite(ctx,'tree',x,y,40,42))drawIdeaTree(x,y);
+  }
+  const [fx,fy]=point(17,11);
+  ctx.shadowColor='#ff9832';ctx.shadowBlur=13;
+  if(!art.sprite(ctx,'flame',fx,fy,38,40))drawCreativeFire(fx,fy);
+  ctx.shadowBlur=0;
+  for(const b of bombs){
+    const [x,y]=point(b.x,b.y);
+    if(!art.sprite(ctx,'bomb',x,y,38,40)){
+      ctx.fillStyle='#281c3f';ctx.strokeStyle='#ff658b';ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();ctx.stroke();
+    }
+  }
+  const [x,y]=point(player.x,player.y);
+  if(Date.now()<immuneUntil){
+    ctx.strokeStyle='#89fff3';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,21,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.shadowColor='#ffb3ec';ctx.shadowBlur=8;
+  if(!art.sprite(ctx,'bunny',x,y,42,44,lastDir[portrait?1:0]<0) && rabbit.naturalWidth)
+    ctx.drawImage(rabbit,x-16,y-17,33,35);
+  ctx.restore();
+}
+MateArt.watch('juego',draw);
+
 const instagramUrl='https://www.instagram.com/la_tuks/';
 const products=[];
 function renderProducts(){}

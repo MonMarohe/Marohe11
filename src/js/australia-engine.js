@@ -35,7 +35,7 @@ class AustraliaBunnyEngine {
 
   loadWave(wave) {
     this.wave = wave;
-    this.waveName = ['El bosque de eucaliptos', 'La selva de las mil ideas', 'El corazón de Australia'][wave - 1];
+    this.waveName = ['La laguna de Iquitos', 'La selva de las mil ideas', 'El corazón del Amazonas'][wave - 1];
     this.goal = [6, 8, 10][wave - 1];
     this.snakeGoal = [4, 6, 8][wave - 1];
     this.waveHearts = 0;

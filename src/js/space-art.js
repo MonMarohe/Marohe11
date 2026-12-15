@@ -236,8 +236,9 @@
         const { type, x, y } = event;
         if (type === 'beam') continue;
         const color = { hit: '#ff7798', star: '#ffde62', dock: '#baff62' }[type] || '#80fff4';
-        const label = { dock: '+1', star: '+50', wave: 'OLEADA ' + s.wave }[type];
-        if (label) sparks.push({ x, y, label, color, since: s.time });
+        const label = { dock: '+1', star: event.healed ? '+1 VIDA' : '+50', wave: 'OLEADA ' + s.wave }[type];
+        if (label) sparks.push({ x: event.healed ? Math.max(64, Math.min(width - 64, x)) : x,
+          y: Math.max(58, y), label, color: event.healed ? '#ff9ad5' : color, since: s.time });
         if (!reduceMotion.matches) {
           for (let i = 0; i < 14; i++) {
             const a = Math.random() * tau;

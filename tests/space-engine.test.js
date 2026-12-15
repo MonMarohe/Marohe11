@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { create, step, duration, herdGoal } = require('../src/js/space-engine.js');
+const { create, step, duration, herdGoal, maxLives } = require('../src/js/space-engine.js');
 
 const fps = 60;
 function advance(game, frames, input = {}) {
@@ -83,7 +83,8 @@ test('the pilot moves on both axes and a new game starts with fresh state', () =
   const restart = create('space-run');
   assert.equal(restart.kind, 'space-run');
   assert.equal(restart.time, 0);
-  assert.equal(restart.lives, 3);
+  assert.equal(restart.lives, 4);
+  assert.equal(restart.collected, 0);
   assert.equal(restart.score, 0);
   assert.equal(restart.done, false);
   assert.notEqual(restart.player, game.player);
@@ -97,11 +98,48 @@ test('the shield intercepts shots until it expires and cannot be reused during c
   const hit = () => game.shots.push({ ...game.player, vx: 0, vy: 100 });
   hit();
   advance(game, 1, { action: true });
-  assert.equal(game.lives, 3);
+  assert.equal(game.lives, maxLives);
   assert.equal(game.shots.length, 0);
   advance(game, Math.ceil(game.shield * fps) + 1);
   assert.ok(game.cooldown > 0);
   hit();
   advance(game, 1, { action: true });
-  assert.equal(game.lives, 2);
+  assert.equal(game.lives, maxLives - 1);
+});
+
+test('every fourth star restores one missing life, up to the starting total', () => {
+  const game = create('space-run');
+  game.robots = [];
+  game.lives = maxLives - 1;
+  game.cooldown = 8;
+  for (let n = 1; n <= 8; n++) {
+    game.stars = [{ ...game.player }];
+    advance(game, 1);
+    assert.equal(game.lives, n < 4 ? maxLives - 1 : maxLives);
+    assert.equal(game.events[0].healed, n === 4);
+    assert.equal(game.score, n * 50 + Math.floor(game.time * 10));
+  }
+  assert.equal(game.cooldown, 0);
+});
+
+test('opening wave gives a longer warning and slower shots than a late wave', () => {
+  function sample(time) {
+    const game = create('space-run');
+    game.time = time;
+    game.robots = [game.robots[0]];
+    const bot = game.robots[0];
+    bot.fire = .7;
+    advance(game, 1);
+    const warning = bot.aim !== null;
+    advance(game, 44);
+    const bolt = game.shots[0];
+    assert.ok(bolt);
+    return { warning, speed: Math.hypot(bolt.vx, bolt.vy), wave: game.wave };
+  }
+  const first = sample(0);
+  const late = sample(120);
+  assert.equal(first.warning, true);
+  assert.equal(late.warning, false);
+  assert.ok(first.speed < late.speed);
+  assert.equal(late.wave, 9);
 });

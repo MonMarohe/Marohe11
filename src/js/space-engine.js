@@ -6,6 +6,7 @@
   const random = (a, b) => a + Math.random() * (b - a);
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const herdGoal = 8, duration = 40, liftSeconds = 1.25;
+  const maxLives = 4, starsPerLife = 4;
 
   function cow(x, lane, dir) {
     return { x, y: 445 + lane * 45, dir, speed: random(64, 108),
@@ -25,8 +26,8 @@
       return Object.assign(s, { remaining: duration, lift: null, beam: false, pulse: 0,
         cows: [.1, .29, .5, .71, .9].map((x, i) => cow(x * width, i % 2, i % 2 ? -1 : 1)) });
     }
-    return Object.assign(s, { lives: 3, wave: 1, shield: 0, immunity: 0, spawn: 1.8,
-      robots: [robot(width * .24, 97, 1.3), robot(width * .74, 155, 2.15)],
+    return Object.assign(s, { lives: maxLives, wave: 1, shield: 0, immunity: 0, spawn: 2.6,
+      robots: [robot(width * .24, 97, 1.8), robot(width * .74, 155, 2.85)],
       shots: [], stars: [{ x: width * .43, y: 139 }], starTimer: 3.6, collected: 0 });
   }
 
@@ -110,11 +111,12 @@
       s.wave = wave;
       s.events.push({ type: 'wave', x: width / 2, y: 150 });
     }
+    // Give new pilots more time to react, reaching full speed at wave eight.
     const level = Math.min(7, wave - 1);
     s.spawn -= dt;
     if (s.spawn <= 0) {
       s.robots.push(robot(random(48, width - 48), -40, random(1.2, 2)));
-      s.spawn = (1.77 - .14 * level) * (width < 700 ? 1.28 : 1);
+      s.spawn = (2.32 - .22 * level) * (width < 700 ? 1.28 : 1);
     }
     s.starTimer -= dt;
     if (s.starTimer <= 0) {
@@ -129,14 +131,14 @@
         r.drift = r.x <= 36 ? 46 : -46;
       }
       r.fire -= dt;
-      if (r.fire <= .48 && r.aim === null && r.y > 15) {
+      if (r.fire <= .75 - .04 * level && r.aim === null && r.y > 15) {
         // Lock on before firing. The pilot can see the trajectory and dodge.
         r.aim = Math.atan2(player.y - r.y, player.x - r.x);
       }
       if (r.fire <= 0 && r.aim !== null) {
-        const speed = 213 + level * 18;
+        const speed = 175 + level * 24;
         s.shots.push({ x: r.x, y: r.y, vx: Math.cos(r.aim) * speed, vy: Math.sin(r.aim) * speed });
-        r.fire = random(2.2, 3.3);
+        r.fire = random(2.2, 3.3) + .14 * (7 - level);
         r.aim = null;
       }
     }
@@ -161,8 +163,10 @@
       star.y += 87 * dt;
       if (distance(player, star) > 39) return star.y < 564;
       s.collected++;
+      const healed = s.lives < maxLives && s.collected % starsPerLife === 0;
+      if (healed) s.lives++;
       s.cooldown = Math.max(s.shield, s.cooldown - 1.5);
-      s.events.push({ type: 'star', ...star });
+      s.events.push({ type: 'star', ...star, healed });
       return false;
     });
     s.score = Math.floor(s.time * 10) + 50 * s.collected;
@@ -186,7 +190,7 @@
     else spaceStep(s, input.action, dt);
   }
 
-  const engine = { create, step, herdGoal, duration };
+  const engine = { create, step, herdGoal, duration, maxLives, starsPerLife };
   if (typeof module !== 'undefined' && module.exports) module.exports = engine;
   else window.LaTuksSpaceEngine = engine;
 })();

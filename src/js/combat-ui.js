@@ -64,6 +64,7 @@ window.BunnyCombatUI = { mount(config) {
     get('health').setAttribute('aria-label',`Vida: ${game.player.health} de ${game.player.maxHealth}`);
     get('hearts').textContent=`♥ ${game.waveHearts}/${game.goal}`;
     get('wave').textContent=`ZONA ${game.wave}/3`;
+    get('pause').disabled=game.state!=='playing' && game.state!=='paused';
     get('pause').textContent=game.state==='paused'?'▶':'Ⅱ';
     get('pause').setAttribute('aria-label',game.state==='paused'?'Continuar '+config.title:'Pausar '+config.title);
     get('sound').textContent=soundEnabled?'♪ Sonido':'♪ Sin sonido';
@@ -74,13 +75,14 @@ window.BunnyCombatUI = { mount(config) {
   function overlay() {
     cover.hidden=game.state==='playing'; if(cover.hidden)return;
     const mode=game.state;
-    const title=mode==='paused'?`Tu ${config.setting}<br><span>puede esperar.</span>`:mode==='won'?'¡Expedición<br><span>completada!</span>':mode==='over'?`${config.characterName||'Mate'} vuelve<br><span>a intentarlo.</span>`:`${config.readyTitle}<br><span>Explora el Perú.</span>`;
-    const copy=mode==='paused'?'Tus corazones y tu recorrido siguen aquí.':mode==='won'?`Recogiste ${game.stats.hearts} corazones y superaste tres zonas. ${game.stats.score} puntos · Récord: ${best}.`:mode==='over'?`${config.enemiesTitle} te alcanzaron. ${config.alliesCopy}`:config.intro;
-    cover.innerHTML=`<span class="combat-medal" aria-hidden="true">${mode==='won'?'🔥':'☁'}</span><span class="eyebrow">${config.title.toUpperCase()} / ${config.arcadeLabel}</span><h2>${title}</h2><p>${copy}</p><button type="button" id="${id}-start" class="primary">${mode==='paused'?'Continuar':mode==='won'?'Otra expedición':mode==='over'?'Volver a intentar':config.startLabel||'Entrar a la selva'} ▶</button>${mode==='won'?'<a class="game-shop-cta" href="#tienda">Celebrar en la tienda ↗</a>':''}<small>WASD / flechas · Espacio o J: lanzar algodón · Mouse: apuntar · P: pausa${savedFlame?' · Fuego conseguido ✓':''}</small>`;
+    const title=mode==='paused'?`Tu ${config.setting}<br><span>puede esperar.</span>`:mode==='won'?'¡Expedición<br><span>completada!</span>':mode==='over'?`${config.characterName||'Mate'} vuelve<br><span>a intentarlo.</span>`:config.country;
+    const copy=mode==='paused'?'Tus corazones y tu recorrido siguen aquí.':mode==='won'?`Recogiste ${game.stats.hearts} corazones y superaste tres zonas. ${game.stats.score} puntos · Récord: ${best}.`:mode==='over'?`${config.enemiesTitle} te alcanzaron. ${config.alliesCopy}`:'Recoge los corazones y lanza algodón para transformar a las '+config.enemyPlural+'. Cuando se encienda la llama, tócala para pasar de zona.';
+    cover.innerHTML=`<span class="combat-medal" aria-hidden="true">${mode==='won'?'🔥':'☁'}</span><span class="eyebrow">Expedición · 3 zonas</span><h2>${title}</h2><p>${copy}</p><button type="button" id="${id}-start" class="primary">${mode==='paused'?'Continuar':mode==='won'?'Otra expedición':mode==='over'?'Volver a intentar':config.startLabel||'Entrar a la selva'} ▶</button>${mode==='won'?'<a class="game-shop-cta" href="#tienda">Celebrar en la tienda ↗</a>':''}<small>Flechas para moverte · Espacio para lanzar · P para pausar${savedFlame?' · Fuego conseguido ✓':''}</small>`;
     get('start').onclick=start;
   }
   function start() {
     if(game.state==='over'||game.state==='won'){game.reset();resultSaved=false;sweetEffects=[];}
+    if(game.state==='ready') facingLeft=false;
     clearInput(); game.start(); previous=0; surface.focus(); tone(650,.1); resizeSurface(); render(); schedule();
   }
   function pause() {
@@ -319,11 +321,140 @@ window.BunnyCombatUI = { mount(config) {
       }
     }
   }
+  const art = window.MateArt;
+  const jungle = config.theme === 'jungle', andes = config.theme === 'canyon';
+  const tau = Math.PI * 2;
+  let facingLeft = false;
+
+  // The tile edges follow the engine's actual wall bounds, including the narrow doors.
+  function walls() {
+    const image = art.image(andes ? 'stone' : 'adobe');
+    for (const {x,y,w,h} of game.walls || []) {
+      const cols = Math.max(1,Math.round(w/(andes ? 58 : 38)));
+      const rows = Math.max(1,Math.round(h/(andes ? 58 : 38)));
+      paint.fillStyle = '#30163755';
+      paint.fillRect(x+4,y+7,w,h);
+      paint.fillStyle = andes ? '#453747' : '#883d2c';
+      paint.fillRect(x,y,w,h);
+      if (image) {
+        for (let row=0;row<rows;row++) for(let col=0;col<cols;col++) {
+          paint.drawImage(image,x+w*col/cols,y+h*row/rows,w/cols,h/rows);
+        }
+      }
+    }
+  }
+
+  function halo(x,y,r,color) {
+    const light = paint.createRadialGradient(x,y,0,x,y,r);
+    light.addColorStop(0,color);
+    light.addColorStop(1,'transparent');
+    paint.fillStyle = light;
+    paint.fillRect(x-r,y-r,r*2,r*2);
+  }
+  function ambient(time) {
+    const breeze = jungle ? '#b0fff2' : andes ? '#fff5ac' : '#fff2be';
+    for (let i=0;i<42;i++) {
+      const x=(83+i*277+time*9)%960, y=(41+i*67+Math.sin(time*.9+i)*6)%640;
+      const size=1.5+1.3*Math.sin(time*2+i*4);
+      paint.fillStyle=breeze;
+      paint.fillRect(x-size,y,size*2,1.4);
+      if (i%3===0) paint.fillRect(x,y-size,1.5,size*2);
+    }
+  }
+  function collectible(item,time) {
+    const x=item.x, y=item.y+Math.sin(time*3+item.x)*3;
+    shadow(x,item.y,12);
+    halo(x,y,27,'#fffeb9e0');
+    if (!art.sprite(paint,'heart',x,y,32,30)) heart(x,y);
+    const glint=2+Math.sin(time*4+item.y)*2;
+    paint.fillStyle='#fffde1';
+    paint.fillRect(x+12-glint,y-12,glint*2,2);
+    paint.fillRect(x+12,y-12-glint,2,glint*2);
+  }
+  function friend(a,time) {
+    if (!art.image(a.kind)) return ally(a);
+    const active=a.available!==false;
+    if (jungle) {
+      // Keep the helpers on floating leaves without changing their hit areas.
+      paint.save();
+      paint.translate(a.x, a.y + 19 + Math.sin(time*2+a.x)*2);
+      paint.fillStyle='#004e598c';
+      paint.beginPath(); paint.ellipse(0,4,33,10,0,0,Math.PI*2); paint.fill();
+      paint.fillStyle='#83dd51'; paint.strokeStyle='#27704f'; paint.lineWidth=2;
+      paint.beginPath(); paint.ellipse(0,0,31,10,0,.74,6.57); paint.lineTo(0,0); paint.closePath();
+      paint.fill(); paint.stroke();
+      paint.fillStyle='#cff584';
+      paint.fillRect(-24,-4,10,3); paint.fillRect(-27,-1,4,2);
+      paint.restore();
+    }
+    shadow(a.x,a.y,23);
+    if (active) halo(a.x,a.y,42,'#75ffddb0');
+    paint.save();
+    paint.globalAlpha=active?1:.62;
+    art.sprite(paint,a.kind,a.x,a.y-3+Math.sin(time*2+a.x)*2,54,56,a.x>480);
+    paint.restore();
+    if (active) heart(a.x,a.y-41,.55,'#8effcd');
+  }
+  function enemy(s,time) {
+    const phase=time*9+s.phase;
+    const name=andes ? (Math.sin(phase)>0?'eagle':'flap') : jungle?'snake':'spider';
+    if (!art.image(name)) return snake(s,time);
+    shadow(s.x,s.y,19);
+    const y=s.y-(andes?6:1)+Math.sin(phase)*(andes?3:1.6);
+    const size=andes?62:jungle?47:52;
+    paint.save();
+    if (s.hitTimer>0) {
+      halo(s.x,y,38,'#fff8ab');
+      paint.globalAlpha=.65;
+    }
+    art.sprite(paint,name,s.x,y,size,52,jungle && game.player.x<s.x,Math.sin(phase)*.065);
+    paint.restore();
+    // One pip for each remaining hit.
+    const start=s.x-s.maxHp*5;
+    for(let i=0;i<s.maxHp;i++) {
+      paint.fillStyle='#211531';paint.fillRect(start+i*10,y-34,10,6);
+      paint.fillStyle=i<s.hp?'#ff79ad':'#59445d';paint.fillRect(start+1+i*10,y-33,8,4);
+    }
+  }
+  function hero(p,time) {
+    const moving = !!(input.dx || input.dy);
+    if (input.dx) facingLeft = input.dx<0;
+    const step = moving ? time*15 : 0;
+    const y=p.y-4-(jungle ? Math.sin(time*4)*3 : Math.abs(Math.sin(step))*4);
+    if (jungle) {
+      for (let i=0;i<2;i++) {
+        const t=(time*.8+i*.5)%1;
+        paint.strokeStyle='rgba(204,255,255,'+(.72*(1-t))+')';
+        paint.lineWidth=2;paint.beginPath();
+        paint.ellipse(p.x,p.y+10,21+23*t,5+9*t,0,0,tau);
+        paint.stroke();
+      }
+    }
+    shadow(p.x,p.y,22);
+    if(p.invulnerable>0) {
+      halo(p.x,y,46,'#a3ffedaa');
+      paint.strokeStyle='#b7fff4';paint.lineWidth=2;paint.beginPath();paint.arc(p.x,y,35,0,tau);paint.stroke();
+    }
+    paint.save();
+    if(p.invulnerable && Math.floor(time*10)%2) paint.globalAlpha=.76;
+    const frame=jungle?'dolphin':Math.cos(step)>0?'alpaca':'trot';
+    if(!art.sprite(paint,frame,p.x,y,jungle?76:58,60,facingLeft,jungle?Math.sin(time*4)*.095:0))
+      pixels(playerSprite.rows,p.x-playerSprite.offsetX,p.y-playerSprite.offsetY,playerSprite.size,playerSprite.palette);
+    paint.restore();
+    const d=p.direction||{x:1,y:0};
+    cotton(p.x+d.x*32,p.y+d.y*32,1.25);
+  }
+
   function scene() {
     const w=surface.width,h=surface.height,p=game.player,time=game.elapsed||0;
     camera={x:Math.max(0,Math.min(game.width-w,p.x-w/2)),y:Math.max(0,Math.min(game.height-h,p.y-h/2))};
     paint.fillStyle='#193d36';paint.fillRect(0,0,w,h);paint.save();paint.translate(-camera.x,-camera.y);
-    if(config.theme==='adobe')adobeBackdrop();else if(config.theme==='canyon')canyonBackdrop();else {
+    const background=art.scene(id);
+    if(background){
+      paint.drawImage(background,0,0,960,640);
+      walls();
+      if(!reduced()) ambient(time);
+    }else if(config.theme==='adobe')adobeBackdrop();else if(config.theme==='canyon')canyonBackdrop();else {
     const floor=paint.createLinearGradient(0,0,960,640);floor.addColorStop(0,'#284d44');floor.addColorStop(1,'#15392f');paint.fillStyle=floor;paint.fillRect(0,0,960,640);
     // Original jungle scenery: a winding trail, river and eucalyptus canopy.
     paint.strokeStyle='#53867a38';paint.lineWidth=78;paint.beginPath();paint.moveTo(70,540);paint.bezierCurveTo(280,120,540,620,885,110);paint.stroke();
@@ -344,11 +475,18 @@ window.BunnyCombatUI = { mount(config) {
     paint.fillStyle='#102f2c';paint.fillRect(0,0,960,14);paint.fillRect(0,626,960,14);
     }
     for(const obstacle of game.obstacles||[]){paint.fillStyle='#5b756b';paint.fillRect(obstacle.x-obstacle.r,obstacle.y-obstacle.r,obstacle.r*2,obstacle.r*2);}
-    for(const item of game.hearts){shadow(item.x,item.y,14);heart(item.x,item.y+(reduced()?0:Math.sin(time*3+item.x)*2));}
-    for(const a of game.allies)ally(a);
-    for(const s of foes())snake(s,time);
-    for(const bullet of game.bullets)cotton(bullet.x,bullet.y);
-    if(game.fire.visible){paint.strokeStyle=game.fire.unlocked?'#ffcf88':'#7dbaa166';paint.lineWidth=2;paint.beginPath();paint.ellipse(game.fire.x,game.fire.y+12,34,16,0,0,Math.PI*2);paint.stroke();if(game.fire.unlocked)flame(game.fire.x,game.fire.y);else{paint.fillStyle='#95b8a570';paint.fillRect(game.fire.x-9,game.fire.y-14,18,18);}}
+    const clock=reduced()?0:time;
+    for(const item of game.hearts)collectible(item,clock);
+    for(const a of game.allies)friend(a,clock);
+    for(const s of foes())enemy(s,clock);
+    for(const b of game.bullets){
+      cotton(b.x-b.vx*.02,b.y-b.vy*.02,1.15,.55);
+      cotton(b.x,b.y);
+    }
+    if(game.fire.visible){paint.strokeStyle=game.fire.unlocked?'#ffcf88':'#7dbaa166';paint.lineWidth=2;paint.beginPath();paint.ellipse(game.fire.x,game.fire.y+12,34,16,0,0,Math.PI*2);paint.stroke();if(game.fire.unlocked){
+      halo(game.fire.x,game.fire.y,54,'#fff7a7');
+      if(!art.sprite(paint,'flame',game.fire.x,game.fire.y-6,48,60+Math.sin(clock*5)*3))flame(game.fire.x,game.fire.y);
+    }else{paint.fillStyle='#95b8a570';paint.fillRect(game.fire.x-9,game.fire.y-14,18,18);}}
     for(const particle of game.particles){
       if(particle.color==='#91e4bc')continue;
       const alpha=Math.max(0,Math.min(1,particle.life/Math.max(.001,particle.maxLife||1)));
@@ -356,10 +494,9 @@ window.BunnyCombatUI = { mount(config) {
       else{paint.globalAlpha=alpha;paint.fillStyle=particle.color||'#ffbaca';paint.fillRect(particle.x-3,particle.y-3,6,6);paint.globalAlpha=1;}
     }
     for(const effect of sweetEffects)sweetTransformation(effect);
-    shadow(p.x,p.y,23);if(p.invulnerable>0){paint.strokeStyle='#c1ffe0';paint.lineWidth=2;paint.beginPath();paint.arc(p.x,p.y,30,0,Math.PI*2);paint.stroke();}
-    if(!p.invulnerable||Math.floor(time*10)%2===0)pixels(playerSprite.rows,p.x-playerSprite.offsetX,p.y-playerSprite.offsetY,playerSprite.size,playerSprite.palette);
-    const d=p.direction||{x:1,y:0};cotton(p.x+d.x*28,p.y+d.y*28,1.25);
+    hero(p,clock);
     paint.restore();
+    if (w===game.width && h===game.height) return;
     // A small radar keeps far-away hearts, allies and the flame easy to find on mobile.
     const mapW=Math.min(128,w*.26),mapH=mapW*2/3,mx=w-mapW-12,my=12,sx=mapW/960,sy=mapH/640;
     paint.fillStyle='#091e27d9';paint.fillRect(mx-5,my-5,mapW+10,mapH+10);paint.strokeStyle='#a5debf77';paint.lineWidth=1;paint.strokeRect(mx-5,my-5,mapW+10,mapH+10);
@@ -409,5 +546,6 @@ window.BunnyCombatUI = { mount(config) {
   const refresh=()=>{resizeSurface();render();};addEventListener('resize',refresh);
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(refresh).observe(surface.parentElement);
   window[id+'Game']={start,pause,refresh,progress:()=>({...game.progress(),player:{...game.player},bulletsCount:game.bullets.length,best,savedFlame})};
+  art.watch(id,scene);
   resizeSurface();render();
 }};

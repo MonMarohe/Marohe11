@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#16131c">
 <meta name="description" content="La Tuks es un universo creativo nacido en Lima que combina diseño, arte, espiritualidad y tecnología. La Tuks crea productos, espacios, experiencias y pequeños rituales para volver a ti.">
 <title>La Tuks · Arte, creatividad y amor propio</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="La Tuks"><meta property="og:title" content="La Tuks · Cultura para jugar"><meta property="og:description" content="Un universo creativo nacido en Lima: arte, teatro, juegos y nuevas historias."><meta property="og:url" content="https://latuks.vercel.app/"><meta property="og:image" content="https://latuks.vercel.app/assets/marohe-theater-hero.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="La Tuks"><meta property="og:title" content="La Tuks · Cultura para jugar"><meta property="og:description" content="Un universo creativo nacido en Lima: arte, teatro, juegos y nuevas historias."><meta property="og:url" content="https://latuks.vercel.app/"><meta property="og:image" content="https://latuks.vercel.app/assets/la-tuks-venus.webp"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="assets/marohe-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="./src/css/style.css">
@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="./src/css/blog-dashboard.css">
 <link rel="stylesheet" href="./src/css/marohe-neon.css">
 <link rel="stylesheet" href="./src/css/marohe-vitrales.css">
+<link rel="stylesheet" href="./src/css/mate-games.css">
 </head>
 <body data-page="inicio">
 <header>
@@ -45,7 +46,7 @@
 </header>
 <main>
 <section id="inicio" class="page">
-<div class="catalog-hero marohe-heart-hero"><div class="marohe-hero-slideshow" aria-label="Selección de proyectos de La Tuks"><img fetchpriority="high" src="assets/marohe-theater-hero.jpg" alt="Escenografía teatral con cortinas rojas y una estatua bajo un cielo nocturno"><img loading="lazy" decoding="async" src="assets/hero-slides/marohe-laboratorio.jpg" alt="La Tuks en un laboratorio creativo con pelo rosa y gafas de corazón"><img loading="lazy" decoding="async" src="assets/hero-slides/chica-teatro.webp" alt="Actriz sobre un escenario bajo luz azul"></div><div class="hero-copy"><span class="original-label">LIMA, PERÚ · UN UNIVERSO CREATIVO</span><h1 class="hero-wordmark">LA TUKS</h1><h2 class="marohe-manifesto">Formula, crea, diseña, <em>juega!</em></h2><div class="hero-actions"><a class="marohe-cta" href="#agency">Studio ↗</a></div></div></div>
+<div class="catalog-hero marohe-heart-hero"><div class="marohe-hero-slideshow" aria-label="Selección de proyectos de La Tuks"><img fetchpriority="high" src="assets/la-tuks-venus.webp" width="1672" height="941" alt="Venus entre cortinas de terciopelo bajo un planeta anillado y un cielo de estrellas"><img loading="lazy" decoding="async" src="assets/hero-slides/marohe-laboratorio.jpg" alt="La Tuks en un laboratorio creativo con pelo rosa y gafas de corazón"><img loading="lazy" decoding="async" src="assets/hero-slides/chica-teatro.webp" alt="Actriz sobre un escenario bajo luz azul"></div><div class="hero-copy"><span class="original-label">LIMA, PERÚ · UN UNIVERSO CREATIVO</span><h1 class="hero-wordmark">LA TUKS</h1><h2 class="marohe-manifesto">Formula, crea, diseña, <em>juega!</em></h2><div class="hero-actions"><a class="marohe-cta" href="#agency">Studio ↗</a></div></div></div>
 
  </section>
 <section id="projects" class="page welcome-store" hidden aria-labelledby="store-title">
@@ -85,7 +86,7 @@
 <section id="city-dashboard" class="city-dashboard" hidden aria-labelledby="city-dashboard-title"><div class="city-dashboard-head"><div><span class="ar-kicker">ADMIN · BUNNY CITY</span><h2 id="city-dashboard-title">Diseña el tablero de tu ciudad.</h2><p>Crea landmarks, publica eventos y elige qué idea comparte Bunny.</p></div><div><button id="city-admin-blog" type="button" hidden>Dashboard del blog ↗</button><button id="city-admin-logout" type="button">Cerrar Admin ✕</button></div></div><p class="city-local-note">Versión local: los cambios se guardan en este navegador. Para publicar el mismo mapa y los eventos a todos hará falta conectar almacenamiento y autenticación de servidor.</p><div class="city-admin-grid"><form id="city-post-form" class="city-editor"><input id="city-post-id" type="hidden"><label>Tipo de punto<select id="city-post-type"><option value="landmark">Landmark · lugar de la ciudad</option><option value="event">Evento · encuentro con fecha</option></select></label><label>Nombre<input id="city-post-name" maxlength="100" required placeholder="Un lugar o un encuentro por descubrir"></label><label>Lugar / dirección<input id="city-post-area" maxlength="160" required placeholder="Distrito, espacio y dirección"></label><div class="city-coordinate-tools"><button id="city-pick-map" type="button" aria-pressed="false">Elegir punto en el plano ◎</button><button id="city-use-location" type="button">Usar mi ubicación</button></div><label>Latitud<input id="city-post-lat" type="number" step="any" min="-12.6" max="-11.65" required placeholder="−12.1200"></label><label>Longitud<input id="city-post-lng" type="number" step="any" min="-77.25" max="-76.65" required placeholder="−77.0300"></label><p id="city-coordinate-status" class="city-field-note" role="status">Puedes tocar el plano para colocar el punto. Revisa la ubicación antes de publicar.</p><div id="city-event-fields" class="city-event-fields" hidden><label>Empieza · hora de Lima<input id="city-post-start" type="datetime-local"></label><label>Termina · hora de Lima<input id="city-post-end" type="datetime-local"></label></div><label>Foto del post · opcional<input id="city-photo-upload" type="file" accept="image/jpeg,image/png,image/webp"></label><p id="city-photo-status" role="status">JPG, PNG o WebP · hasta 8 MB.</p><img loading="lazy" decoding="async" id="city-photo-preview" class="city-photo-preview" alt="Vista previa de la foto del post" hidden><button id="city-photo-remove" type="button" hidden>Quitar foto</button><label>Mensaje / misión de Bunny<textarea id="city-post-fact" rows="4" maxlength="700" required placeholder="¿Qué puede observar, aprender o crear quien visita este punto?"></textarea></label><label>Bloque de recompensa<select id="city-post-block"><option>Ideas</option><option>Encuentro</option><option>Sombra</option><option>Quincha</option><option>Luz</option></select></label><label>Enlace de información · opcional<input id="city-post-source" type="url" placeholder="https://..."></label><label class="city-publish"><input id="city-post-published" type="checkbox" checked> Publicar este punto</label><div class="city-editor-actions"><button id="city-post-save" type="submit">Guardar punto ✦</button><button id="city-post-cancel" type="button">Nuevo / limpiar</button></div><p id="city-admin-status" role="status"></p></form><div class="city-admin-entries"><div><h3>Tu tablero</h3><span id="city-admin-count"></span></div><div id="city-admin-list"></div></div></div></section>
 </section>
 <section id="about" class="page" hidden>
-<div class="studio-header-image"><img fetchpriority="high" src="assets/studio-marohe-world.jpg?v=medical" alt="Marohe en su estudio creativo con pelo rosa y estetoscopio"></div>
+<div class="studio-header-image"><img loading="lazy" decoding="async" src="assets/la-tuks-studio.webp" width="1672" height="941" alt="La Tuks con cabello rosa y estetoscopio junto al letrero de neón Tuks Studio"></div>
 <div class="founder-note">
 <img loading="lazy" decoding="async" src="assets/claudia-wonka.jpg" alt="Marohe, creadora de MAROHE" width="1241" height="832">
 <div><span class="eyebrow">MAROHE WORLD / PERÚ CREATIVO</span><h1>Soy Marohe.</h1>
@@ -118,7 +119,7 @@
 </div>
 </section>
 <section id="australia" class="page" hidden>
-<a class="back-games" href="#inicio">‹ Todos los juegos</a>
+<a class="back-games" href="#play/games">‹ Todos los juegos</a>
 <div class="page-top"><div><span class="eyebrow">01 / IQUITOS · SELVA PERUANA</span><h1>Welcome <em>Iquitos.</em></h1><p>Explora una selva inspirada en Iquitos. Cada sendero abre una nueva aventura.</p></div><div class="combat-stamp">MAROHE<br>EXPEDICIÓN / 01</div></div>
 <div class="combat-layout"><div class="game-shell combat-shell">
 <div class="game-top"><span>WELCOME IQUITOS</span><div><span id="australia-health" role="img" aria-label="Vida: 5 de 5">♥♥♥♥♥</span><span id="australia-hearts">♥ 0/6</span><span id="australia-wave">ZONA 1/3</span></div><button type="button" id="australia-pause" aria-label="Pausar Welcome Iquitos">Ⅱ</button></div>
@@ -128,7 +129,7 @@
 </div><aside class="combat-guide"><span class="eyebrow">TU MISIÓN</span><h2>Entre ríos y hojas.</h2><p>Mate se interna en una selva imaginada desde Iquitos, ciudad de la Amazonía peruana. Sigue los senderos, reúne corazones y descubre qué hay después del siguiente árbol.</p><article><b>☁ Transforma las serpientes</b><p>Apunta con el mouse y lanza algodón con espacio o J: ¡puf! Cada serpiente se convierte en un corazón de peluche con ojos de corazón y se queda dormidita. En celular, el botón apunta a la más cercana.</p></article><article><b>♥ Recoge todos los corazones</b><p>Los corazones del mapa recuperan vida y completan tu recorrido.</p></article><article><b>♧ Encuentra a tus aliados</b><p>Los koalas y canguros son buenos. Acércate cuando te falte vida; su corazón verde te dice si pueden ayudarte.</p></article><article><b>🔥 Llega a la llama</b><p>Recoge todos los corazones y transforma las serpientes para encender la llama. Tócala para avanzar de zona. Completa las tres para ganar.</p></article><small>WASD o flechas: mover · Espacio / J: lanzar algodón · P / Escape: pausa.<br>Tu récord y la llama conseguida se guardan en este dispositivo. Puedes jugar sin conexión después de cargar la app.</small></aside></div>
 </section>
 <section id="peru" class="page" hidden>
-<a class="back-games" href="#inicio">‹ Todos los juegos</a>
+<a class="back-games" href="#play/games">‹ Todos los juegos</a>
 <div class="page-top"><div><span class="eyebrow">02 / PERÚ · CHAN CHAN ARCADE</span><h1>Welcome <em>Chan Chan.</em></h1><p>Recorre patios de adobe inspirados en Chan Chan, en la costa norte del Perú.</p></div><div class="combat-stamp">MAROHE<br>EXPEDICIÓN / 02</div></div>
 <div class="combat-layout"><div class="game-shell combat-shell">
 <div class="game-top"><span>WELCOME CHAN CHAN</span><div><span id="peru-health" role="img" aria-label="Vida: 5 de 5">♥♥♥♥♥</span><span id="peru-hearts">♥ 0/6</span><span id="peru-wave">ZONA 1/3</span></div><button type="button" id="peru-pause" aria-label="Pausar Welcome Chan Chan">Ⅱ</button></div>
@@ -138,7 +139,7 @@
 </div><aside class="combat-guide"><span class="eyebrow">TU MISIÓN / CHAN CHAN</span><h2>Una ciudad de adobe.</h2><p>Mate encuentra un camino entre patios y muros inspirados en Chan Chan, la ciudad de adobe de la costa norte del Perú. Busca sus puertas y recorre tres zonas con ayuda de las llamas.</p><article><b>☁ Transforma las arañas</b><p>Lanza algodón esponjoso: ¡puf! Cada araña se convierte en un corazón de peluche con ojos de corazón y se queda dormidita. Usa los muros como refugio: el algodón no atraviesa el adobe, así que busca puertas o cambia de posición.</p></article><article><b>♥ Reúne los corazones</b><p>Explora las tres zonas. Los corazones del mapa recuperan vida y aparecen en el radar.</p></article><article><b>♧ Las llamas son tus aliadas</b><p>Acércate a una llama cuando te falte vida. Su corazón verde indica que puede ayudarte; después necesita descansar un momento.</p></article><article><b>🔥 Consigue el fuego final</b><p>Recoge todos los corazones y transforma las arañas para encender el fuego. Tócalo para entrar en la siguiente zona y completa las tres para ganar.</p></article><small>WASD / flechas: mover · Espacio / J: lanzar algodón · P: pausa.<br>En celular: palanca táctil y algodón con puntería asistida. Tu récord y tu fuego se guardan en este dispositivo.<br><a href="https://whc.unesco.org/en/list/366" target="_blank" rel="noopener">Conoce Chan Chan ↗</a></small></aside></div>
 </section>
 <section id="usa" class="page" hidden>
-<a class="back-games" href="#inicio">‹ Todos los juegos</a>
+<a class="back-games" href="#play/games">‹ Todos los juegos</a>
 <div class="page-top"><div><span class="eyebrow">03 / CUSCO · ANDES ARCADE</span><h1>Welcome <em>Cusco.</em></h1><p>Sigue a la alpaca por terrazas de piedra inspiradas en Machu Picchu, Cusco.</p></div><div class="combat-stamp">MAROHE<br>EXPEDICIÓN / 03</div></div>
 <div class="combat-layout"><div class="game-shell combat-shell">
 <div class="game-top"><span>WELCOME CUSCO</span><div><span id="usa-health" role="img" aria-label="Vida: 5 de 5">♥♥♥♥♥</span><span id="usa-hearts">♥ 0/6</span><span id="usa-wave">ZONA 1/3</span></div><button type="button" id="usa-pause" aria-label="Pausar Welcome Cusco">Ⅱ</button></div>
@@ -148,7 +149,7 @@
 </div><aside class="combat-guide"><span class="eyebrow">TU MISIÓN / ANDES ARCADE</span><h2>Un camino entre piedras.</h2><p>Una alpaca llega a Cusco y sigue una ruta de terrazas de piedra inspiradas en Machu Picchu. Entre pasos estrechos y miradores, cada corazón marca una nueva parte de la aventura.</p><article><b>☁ Transforma las águilas</b><p>Las águilas sobrevuelan las rocas. Lanza algodón desde una buena posición: ¡puf! Se convierten en corazones de peluche con ojos de corazón y se quedan dormiditas. El algodón no atraviesa el relieve; muévete para encontrar tu ruta.</p></article><article><b>♥ Recoge los corazones</b><p>Los corazones del mapa recuperan vida. Mira el radar para encontrar los que quedan fuera de la cámara.</p></article><article><b>♧ Los osos son tus aliados</b><p>Acércate a un oso cuando te falte vida. Su corazón verde indica que puede ayudarte; después necesita descansar un momento.</p></article><article><b>🔥 Enciende tu llama</b><p>Recoge todos los corazones y transforma las águilas para activar el fuego. Tócalo para pasar de zona. Completa las tres para ganar.</p></article><small>WASD / flechas: mover · Espacio / J: lanzar algodón · P: pausa.<br>En celular: palanca táctil y algodón con puntería asistida. El récord y el fuego se guardan en este dispositivo.</small></aside></div>
 </section>
 <section id="fuel" class="page" hidden>
-  <a class="back-games" href="#inicio">‹ Todos los juegos</a>
+  <a class="back-games" href="#play/games">‹ Todos los juegos</a>
   <div class="page-top">
 <div>
 <span class="eyebrow">01 / LIMA · CALLES CON COLOR</span>
@@ -244,7 +245,7 @@
 </section>
 
 <section id="juego" class="page" hidden>
-<a class="back-games" href="#inicio">‹ Todos los juegos</a>
+<a class="back-games" href="#play/games">‹ Todos los juegos</a>
 <div class="page-top">
 <div>
 <span class="eyebrow">08 / UNA AVENTURA PARA CONSTRUIR</span>
@@ -256,11 +257,6 @@
 <div class="mission-stamp">JUEGA<br>CREA<br>
 <strong>PERTENECE ♡</strong>
 </div>
-</div>
-<div class="creative-mission-note">
-<span class="eyebrow">PARA DESCUBRIR EL PERÚ</span>
-<h2>Un mapa para conocer el país</h2>
-<p>Cada chispa es una pista. Mueve cubos, abre rutas y recorre una geografía imaginada con adobe, costa, selva y montaña. Llegar al fuego representa encontrar una nueva historia para llevar contigo.</p>
 </div>
 <div class="game-layout">
 <aside class="worlds">
@@ -321,9 +317,14 @@
 <b>04</b> Despierta el fuego</span>
 </div>
 
+<div class="creative-mission-note">
+<span class="eyebrow">PARA DESCUBRIR EL PERÚ</span>
+<h2>Un mapa para conocer el país</h2>
+<p>Cada chispa es una pista. Mueve cubos, abre rutas y recorre una geografía imaginada con adobe, costa, selva y montaña. Llegar al fuego representa encontrar una nueva historia para llevar contigo.</p>
+</div>
 </section>
 <section id="city" class="page" hidden>
-<a class="back-games" href="#inicio">‹ Todos los juegos</a>
+<a class="back-games" href="#play/games">‹ Todos los juegos</a>
 <div class="page-top">
 <div>
 <span class="eyebrow">02 / AREQUIPA · VUELO & BOBA</span>
@@ -332,11 +333,6 @@
 </h1>
 <p>Vuela entre edificios de sillar inspirados en Arequipa, la Ciudad Blanca. Un toque, un impulso, una boba más.</p>
 </div>
-</div>
-<div class="creative-mission-note">
-<span class="eyebrow">PARA DESCUBRIR EL PERÚ</span>
-<h2>Encuentra tu propio ritmo</h2>
-<p>La boba negra representa ideas que te nutren y suma 10 puntos; la roja representa presión y termina el vuelo. Un toque, una pausa, otro intento: explora el equilibrio entre avanzar y cuidar tu energía.</p>
 </div>
 <div class="city-layout">
 <div class="game-shell city-shell">
@@ -389,9 +385,14 @@
 <small>También puedes tocar el juego.</small>
 </aside>
 </div>
+<div class="creative-mission-note">
+<span class="eyebrow">PARA DESCUBRIR EL PERÚ</span>
+<h2>Encuentra tu propio ritmo</h2>
+<p>La boba negra representa ideas que te nutren y suma 10 puntos; la roja representa presión y termina el vuelo. Un toque, una pausa, otro intento: explora el equilibrio entre avanzar y cuidar tu energía.</p>
+</div>
 </section>
 <section id="blocks" class="page" hidden>
-<a class="back-games" href="#inicio">‹ Todos los juegos</a>
+<a class="back-games" href="#play/games">‹ Todos los juegos</a>
 <div class="page-top">
 <div>
 <span class="eyebrow">07 / BLOQUES & CONSTRUCCIÓN</span>
@@ -400,11 +401,6 @@
 </h1>
 <p>Cada bloque tiene su lugar. Cada fila construye una nueva posibilidad.</p>
 </div>
-</div>
-<div class="creative-mission-note">
-<span class="eyebrow">PARA DESCUBRIR EL PERÚ</span>
-<h2>Hay espacio para todas tus disciplinas</h2>
-<p>Gira, prueba y reacomoda las piezas como si recorrieras un mapa de texturas, ciudades y paisajes del Perú. Completar una fila libera espacio para una nueva posibilidad. La siguiente pieza ayuda a pensar un paso por delante.</p>
 </div>
 <div class="puzzle-layout block-layout">
 <div class="game-shell block-shell">
@@ -456,9 +452,14 @@
 <button id="block-restart" class="primary">Nueva construcción</button>
 </aside>
 </div>
+<div class="creative-mission-note">
+<span class="eyebrow">PARA DESCUBRIR EL PERÚ</span>
+<h2>Hay espacio para todas tus disciplinas</h2>
+<p>Gira, prueba y reacomoda las piezas como si recorrieras un mapa de texturas, ciudades y paisajes del Perú. Completar una fila libera espacio para una nueva posibilidad. La siguiente pieza ayuda a pensar un paso por delante.</p>
+</div>
 </section>
 <section id="match" class="page" hidden>
-<a class="back-games" href="#inicio">‹ Todos los juegos</a>
+<a class="back-games" href="#play/games">‹ Todos los juegos</a>
 <div class="page-top">
 <div>
 <span class="eyebrow">06 / DIAMANTES, BOBA & CONEJOS</span>
@@ -467,11 +468,6 @@
 </h1>
 <p>Intercambia dos fichas vecinas. Une tres o más y deja que la magia se encadene.</p>
 </div>
-</div>
-<div class="creative-mission-note">
-<span class="eyebrow">PARA DESCUBRIR EL PERÚ</span>
-<h2>Tu laboratorio de conexiones</h2>
-<p>Diamantes, bobas y conejos son ingredientes de una idea. Prueba combinaciones y observa cómo una conexión abre otra: las fichas caen y crean cascadas. Un intercambio que no combina se devuelve sin gastar un movimiento.</p>
 </div>
 <div class="puzzle-layout match-layout">
 <div class="game-shell match-shell">
@@ -523,6 +519,11 @@
 <button id="match-restart" class="primary">Volver a mezclar</button>
 <small>Toca dos fichas. Con teclado, usa flechas y Enter para elegir.</small>
 </aside>
+</div>
+<div class="creative-mission-note">
+<span class="eyebrow">PARA DESCUBRIR EL PERÚ</span>
+<h2>Tu laboratorio de conexiones</h2>
+<p>Diamantes, bobas y conejos son ingredientes de una idea. Prueba combinaciones y observa cómo una conexión abre otra: las fichas caen y crean cascadas. Un intercambio que no combina se devuelve sin gastar un movimiento.</p>
 </div>
 </section>
 <section id="episodios" class="page" hidden>
@@ -717,6 +718,7 @@
 <button id="install-help-ok" type="button" class="primary">Entendido ♡</button>
 </dialog>
 
+<script src="./src/js/mate-art.js" defer></script>
 <script src="./src/js/app.js" defer>
 </script>
 <script src="./src/js/city.js" defer>

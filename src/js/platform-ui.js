@@ -5,6 +5,7 @@
   const get = id => document.getElementById(id), surface = get('platform-canvas');
   if (!surface) return;
   const paint = surface.getContext('2d');
+  const art = window.MateArt;
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   let saved = storage.read('mate-fuel-progress', {unlocked: 0, won: []});
   if (!saved || typeof saved !== 'object') saved = {};
@@ -140,6 +141,27 @@
   }
 
   function cityBackground() {
+    const coast = art?.scene('fuel');
+    if (coast) {
+      // A little parallax, without stretching the coastline on narrow screens.
+      const scale = Math.max(600 / coast.naturalHeight, surface.width / coast.naturalWidth);
+      const w = Math.round(coast.naturalWidth * scale), h = Math.round(coast.naturalHeight * scale);
+      const progress = reduced ? .5 : camera / (game.level.width - surface.width);
+      const crop = (w - surface.width) * .5 + (progress - .5) * Math.min(w - surface.width, 180);
+      paint.drawImage(coast, -Math.round(crop), Math.round((600 - h) / 2), w, h);
+      // Keep the stage and collectibles readable against the brightest surf.
+      const shade = paint.createLinearGradient(0, 310, 0, 600);
+      shade.addColorStop(0, '#21093500'); shade.addColorStop(1, '#180637b0');
+      paint.fillStyle = shade; paint.fillRect(0, 310, surface.width, 290);
+      for (let i = 1; i <= 18; i++) {
+        const t = reduced ? 0 : clock;
+        const x = (i * 171 - camera * .11 + 1200) % 1200, y = i * 79 % 275 + 16;
+        paint.globalAlpha = .56 + .42 * Math.sin(t * 2 + i);
+        star(x, y, 2 + i % 4, i % 2 ? '#ffe8bc' : '#ffecff');
+      }
+      paint.globalAlpha = 1;
+      return;
+    }
     const [sky, middle, far] = themes[game.index];
     const gradient = paint.createLinearGradient(0, 0, 0, 600); gradient.addColorStop(0, sky); gradient.addColorStop(1, '#fff8f0');
     paint.fillStyle = gradient; paint.fillRect(0, 0, 1000, 600);
@@ -167,25 +189,78 @@
     }
   }
 
+  // A chicha sign on the tiles keeps the local lettering away from jump targets.
+  function mural(x, y) {
+    paint.save();
+    paint.translate(x, y);
+    paint.fillStyle = '#190933'; paint.fillRect(-93, -20, 186, 40);
+    paint.strokeStyle = game.level.color; paint.lineWidth = 2; paint.strokeRect(-90, -17, 180, 34);
+    paint.textAlign = 'center'; paint.font = 'italic 900 19px Arial, sans-serif';
+    paint.fillStyle = '#b82b9b'; paint.fillText('HABLA', -35, 9, 63); paint.fillText('CAUSA', 37, 9, 63);
+    paint.fillStyle = '#67ffec'; paint.fillText('HABLA', -36, 7, 63);
+    paint.fillStyle = '#fff27b'; paint.fillText('CAUSA', 36, 7, 63);
+    star(-78, 0, 7, '#ff80c1'); star(78, 0, 7, '#ff80c1');
+    paint.restore();
+  }
+
   function block(x, y, w, h, built = false) {
-    const color = built ? '#f4bf19' : themes[game.index][1];
-    paint.fillStyle = color; paint.fillRect(x, y, w, h);
-    paint.fillStyle = '#3c255453'; paint.fillRect(x, y + Math.min(13, h / 2), w, h - Math.min(13, h / 2));
-    paint.fillStyle = built ? '#ffd1ef' : '#f05cae'; paint.fillRect(x, y, w, 10);
-    paint.strokeStyle = '#4c355f'; paint.lineWidth = 2; paint.strokeRect(x, y, w, h);
-    paint.strokeStyle = '#ffffff27';
-    for (let xx = x + 40; xx < x + w; xx += 40) { paint.beginPath(); paint.moveTo(xx, y + 13); paint.lineTo(xx, y + h); paint.stroke(); }
-    for (let yy = y + 36; yy < y + h; yy += 26) { paint.beginPath(); paint.moveTo(x, yy); paint.lineTo(x + w, yy); paint.stroke(); }
+    if (x > camera + surface.width || x + w < camera) return;
+    const ground = h > 30;
+    const trim = built ? '#ffc85b' : ground ? '#43ffed' : '#ff65d5';
+    paint.fillStyle = '#1c0d39'; paint.fillRect(x, y, w, h);
+    if (ground) {
+      // Staggered glazed tiles under the illuminated running surface.
+      for (let row = 0; row < 3; row++) {
+        const by = y + 14 + row * 25;
+        for (let col = 0; col * 52 < w + 26; col++) {
+          const left = col * 52 - (row % 2) * 26, bx = x + Math.max(0, left) + 2;
+          const bw = Math.min(x + w - 2, x + left + 51) - bx;
+          if (bw < 5 || bx + bw < camera || bx > camera + surface.width) continue;
+          paint.fillStyle = ['#643893', '#442677', '#331b5f'][row];
+          paint.fillRect(bx, by, bw, 21);
+          paint.fillStyle = '#ffffff30'; paint.fillRect(bx, by, bw, 2);
+          paint.fillStyle = '#210f4a73'; paint.fillRect(bx, by + 17, bw, 4);
+          if ((row + col) % 3 === 0 && bw > 26) {
+            paint.fillStyle = game.level.color;
+            paint.fillRect(bx + 11, by + 6, 4, 10);
+            paint.fillRect(bx + 8, by + 9, 10, 4);
+          }
+        }
+      }
+      mural(x + Math.round(w / 2), y + 48);
+    } else {
+      paint.fillStyle = built ? '#a54f45' : '#712d88';
+      paint.fillRect(x + 2, y + 5, w - 4, h - 8);
+    }
+    paint.fillStyle = trim; paint.fillRect(x + 2, y + 2, w - 4, 7);
+    paint.fillStyle = '#fffbf8'; paint.fillRect(x + 2, y + 2, w - 4, 2);
+    paint.fillStyle = built ? '#ff9448' : ground ? '#3394bf' : '#c63696';
+    paint.fillRect(x + 2, y + 8, w - 4, 3);
+    for (let xx = x + 9; xx < x + w - 8; xx += built ? 16 : 32) {
+      paint.fillStyle = '#28144570'; paint.fillRect(xx, y + 4, 3, built ? 14 : 7);
+      paint.fillStyle = '#ffffffa8'; paint.fillRect(xx + 3, y + 4, 2, 4);
+    }
+  }
+
+  function sign(x, y, label, color) {
+    const w = label.length * 8 + 22;
+    paint.fillStyle = '#1b103ef5'; paint.fillRect(x - w / 2, y - 15, w, 26);
+    paint.strokeStyle = color; paint.lineWidth = 2; paint.strokeRect(x - w / 2 + 2, y - 13, w - 4, 22);
+    paint.fillStyle = '#fffaf4'; paint.font = 'bold 13px monospace'; paint.textAlign = 'center';
+    paint.fillText(label, x, y + 2, w - 14);
   }
 
   function tree(t) {
     const x = t.x, y = t.y;
     if (!t.planted) {
-      paint.setLineDash([5, 4]); paint.strokeStyle = '#3e9a78'; paint.lineWidth = 2; paint.strokeRect(x - 13, y - 46, 26, 44); paint.setLineDash([]);
-      paint.fillStyle = '#418969'; paint.font = 'bold 12px Arial'; paint.textAlign = 'center'; paint.fillText('T', x, y - 53); return;
+      paint.fillStyle = '#171138bb'; paint.fillRect(x - 15, y - 32, 30, 32);
+      paint.fillStyle = '#72ffce'; paint.fillRect(x - 2, y - 21, 4, 18);
+      paint.fillRect(x - 11, y - 20, 10, 6); paint.fillRect(x + 1, y - 26, 10, 7);
+      sign(x, y - 58, 'T · PLANTAR', '#72ffce'); return;
     }
     const glow = paint.createRadialGradient(x, y - 40, 15, x, y - 40, 180); glow.addColorStop(0, '#73efc834'); glow.addColorStop(1, '#73efc800');
     paint.fillStyle = glow; paint.fillRect(x - 180, y - 200, 360, 260);
+    if (art?.sprite(paint, 'tree', x, y - 51, 112, 105)) return;
     paint.fillStyle = '#8a6284'; paint.fillRect(x - 5, y - 48, 10, 48);
     paint.fillStyle = '#57c6a5'; paint.fillRect(x - 29, y - 88, 58, 33); paint.fillRect(x - 20, y - 105, 40, 25); paint.fillRect(x - 40, y - 70, 80, 22);
     paint.fillStyle = '#99f0c8'; paint.fillRect(x - 20, y - 102, 22, 13); paint.fillRect(x - 35, y - 68, 17, 8);
@@ -195,6 +270,15 @@
   function bomb(enemy) {
     const x = enemy.x + enemy.w / 2, y = enemy.y + enemy.h / 2;
     paint.fillStyle = '#28182f25'; paint.beginPath(); paint.ellipse(x, enemy.y + enemy.h + 4, 22, 5, 0, 0, Math.PI * 2); paint.fill();
+    const sway = reduced || enemy.suppressed ? 0 : Math.sin(clock * 9);
+    paint.save();
+    if (enemy.suppressed) paint.globalAlpha = .55;
+    const painted = art?.sprite(paint, 'bomb', x, y - 6 - 2 * Math.abs(sway), 43, 46, enemy.direction < 0, .1 * sway);
+    paint.restore();
+    if (painted) {
+      if (enemy.suppressed) sign(x, y - 44, 'Zzz', '#72ffce');
+      return;
+    }
     paint.fillStyle = enemy.suppressed ? '#b39cae' : '#24182e'; paint.beginPath(); paint.arc(x, y, enemy.w / 2, 0, Math.PI * 2); paint.fill();
     paint.fillStyle = enemy.suppressed ? '#d9c8d6' : '#5b386a'; paint.fillRect(x - 12, y - 13, 8, 6);
     paint.fillStyle = '#392649'; paint.fillRect(x - 7, y - enemy.h / 2 - 4, 14, 7);
@@ -208,9 +292,17 @@
 
   function bunny() {
     const p = game.player;
-    const bob = p.grounded && Math.abs(p.vx) > 5 && !reduced ? Math.sin(clock * 16) * 1.5 : 0;
+    const bob = p.grounded && Math.abs(p.vx) > 5 && !reduced ? -Math.abs(Math.sin(clock * 12)) * 5 : 0;
     paint.save();
-    if (game.invulnerable > 0) paint.globalAlpha = .65 + Math.sin(clock * 14) * .2;
+    if (p.grounded) {
+      paint.fillStyle = '#24074391'; paint.beginPath();
+      paint.ellipse(p.x + p.w / 2, p.y + p.h, 20 + bob, 4, 0, 0, Math.PI * 2); paint.fill();
+    }
+    if (game.invulnerable > 0) paint.globalAlpha = .65 + (reduced ? 0 : Math.sin(clock * 14) * .2);
+    const tilt = reduced ? 0 : p.facing * Math.max(-.25, Math.min(.25, p.vy / 1800));
+    if (art?.sprite(paint, 'bunny', p.x + p.w / 2, p.y + p.h - 24 + bob, 51, 50, p.facing < 0, tilt)) {
+      paint.restore(); return;
+    }
     paint.translate(p.x, p.y + bob); paint.scale(p.w / 32, p.h / 44);
     paint.fillStyle = '#fff'; paint.strokeStyle = '#271735'; paint.lineWidth = 3; paint.lineJoin = 'miter';
     const shape = [[8,1],[14,1],[14,19],[18,19],[18,1],[24,1],[26,4],[26,21],[30,25],[32,32],[30,39],[25,42],[21,40],[17,43],[13,40],[8,42],[2,39],[0,32],[2,27],[6,24],[6,4]];
@@ -225,31 +317,41 @@
     paint.fillStyle = glow; paint.fillRect(x - 95, y - 117, 190, 190);
     paint.fillStyle = '#704870'; paint.fillRect(x - 27, y + 3, 54, 14); paint.fillStyle = '#f5baf1'; paint.fillRect(x - 32, y, 64, 7);
     const sway = reduced ? 0 : Math.sin(clock * 7) * 3;
+    sign(x, y - 88, 'TU FUEGO', '#ffcc56');
+    if (art?.sprite(paint, 'flame', x, y - 32, 65, 67, false, sway * .025)) return;
     paint.fillStyle = '#f87cbd'; paint.beginPath(); paint.moveTo(x - 22, y); paint.quadraticCurveTo(x - 33, y - 21, x + sway, y - 65); paint.quadraticCurveTo(x + 3, y - 37, x + 15, y - 43); paint.quadraticCurveTo(x + 40, y - 7, x + 22, y); paint.closePath(); paint.fill();
     paint.fillStyle = '#ffd174'; paint.beginPath(); paint.moveTo(x - 13, y); paint.quadraticCurveTo(x - 16, y - 19, x + 3, y - 40); paint.quadraticCurveTo(x + 24, y - 10, x + 12, y); paint.closePath(); paint.fill();
     paint.fillStyle = '#fff2b0'; paint.beginPath(); paint.ellipse(x, y - 8, 7, 14, 0, 0, Math.PI * 2); paint.fill();
-    paint.fillStyle = '#5b3f75'; paint.font = 'bold 12px Arial'; paint.textAlign = 'center'; paint.fillText('TU FUEGO', x, y - 85);
   }
 
   function scene() {
     paint.clearRect(0, 0, surface.width, surface.height);
     paint.save();paint.translate(0,-Math.max(0,Math.min(600-surface.height,game.player.y+game.player.h/2-surface.height*.5)));cityBackground();
-    paint.save(); paint.translate(-camera, 0);
+    paint.save(); paint.translate(-Math.round(camera), 0);
     game.platforms.forEach(p => block(p.x, p.y, p.w, p.h, p.built || p.kind === 'bridge'));
     game.buildSites.filter(site => !site.built).forEach(site => {
-      paint.fillStyle = '#bd85fa20'; paint.fillRect(site.x, site.y, site.w, site.h);
-      paint.setLineDash([8, 6]); paint.strokeStyle = '#9763ba'; paint.lineWidth = 2; paint.strokeRect(site.x, site.y, site.w, site.h); paint.setLineDash([]);
-      paint.fillStyle = '#714d93'; paint.font = 'bold 12px Arial'; paint.textAlign = 'center'; paint.fillText('B · CONSTRUIR PUENTE', site.x + site.w / 2, site.y - 14);
+      paint.fillStyle = '#180a47a6'; paint.fillRect(site.x, site.y, site.w, site.h);
+      paint.setLineDash([8, 6]); paint.strokeStyle = '#ffe697'; paint.lineWidth = 2; paint.strokeRect(site.x, site.y, site.w, site.h); paint.setLineDash([]);
+      sign(site.x + site.w / 2, site.y - 30, 'B · PUENTE', '#ffcf66');
     });
     game.trees.forEach(tree);
     game.sparks.filter(spark => !spark.collected).forEach(spark => {
+      if (spark.x < camera - 32 || spark.x > camera + surface.width + 32) return;
       const y = spark.y + (reduced ? 0 : Math.sin(clock * 3 + spark.x) * 4);
-      star(spark.x, y, 13, '#f2aa41'); star(spark.x, y, 8, '#fff2a5');
+      const halo = paint.createRadialGradient(spark.x, y, 2, spark.x, y, 30);
+      halo.addColorStop(0, '#fff196e5'); halo.addColorStop(1, '#ffd53d00');
+      paint.fillStyle = halo; paint.fillRect(spark.x - 30, y - 30, 60, 60);
+      if (!art?.sprite(paint, 'star', spark.x, y, 31, 31)) {
+        star(spark.x, y, 13, '#f2aa41'); star(spark.x, y, 8, '#fff2a5');
+      }
+      star(spark.x + 12, y - 12, reduced ? 3 : 3 + Math.sin(clock * 4 + spark.x) * 2, '#ffffe2');
     });
     (game.level.checkpoints || []).forEach((check, i) => {
-      paint.fillStyle = '#9c7eae'; paint.fillRect(check.x, check.y - 52, 4, 52);
-      paint.fillStyle = i <= game.checkpoint ? '#6cdebd' : '#f7a7d6'; paint.fillRect(check.x + 4, check.y - 51, 26, 18);
-      star(check.x + 17, check.y - 42, 5, '#fff8d2');
+      paint.fillStyle = '#28114e'; paint.fillRect(check.x - 2, check.y - 74, 7, 74);
+      paint.fillRect(check.x, check.y - 73, 34, 24);
+      paint.fillStyle = '#ffe3aa'; paint.fillRect(check.x, check.y - 72, 2, 72);
+      paint.fillStyle = i <= game.checkpoint ? '#20ceb6' : '#ea529f'; paint.fillRect(check.x + 4, check.y - 71, 28, 20);
+      star(check.x + 18, check.y - 61, 8, '#fff8d2');
     });
     game.enemies.forEach(bomb); flame(); bunny();
     particles.forEach(p => { paint.globalAlpha = Math.min(1, p.life * 2); paint.fillStyle = p.color; paint.fillRect(p.x, p.y, 5, 5); });
@@ -287,5 +389,6 @@
   addEventListener('resize', () => { resizeSurface(); render(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   window.platformGame = {pause, start, actions: action, refresh: () => { resizeSurface(); render(); }, progress: () => ({...game.snapshot(), won: [...saved.won], unlocked: saved.unlocked})};
+  art?.watch('fuel', scene);
   levels(); tell(game.level.mission); render();
 })();
