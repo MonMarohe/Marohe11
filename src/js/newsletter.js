@@ -1,11 +1,8 @@
 'use strict';
 (() => {
   const byId = id => document.getElementById(id);
-  const form = byId('newsletter-form');
   const dashboard = byId('newsletter-dashboard');
-  if (!form || !dashboard) return;
-  const submit = form.querySelector('button[type="submit"]');
-  const publicStatus = byId('newsletter-status');
+  if (!dashboard) return;
   const adminStatus = byId('newsletter-admin-status');
   const login = byId('newsletter-admin-login');
   const content = byId('newsletter-admin-content');
@@ -14,8 +11,6 @@
   let currentCursor = null;
   let nextCursor = null;
   let visible = [];
-  let submitting = false;
-  let submitted = false;
 
   async function api(query = '', method = 'GET', payload) {
     const response = await fetch(`/api/newsletter${query}`, {
@@ -28,38 +23,6 @@
     if (!response.ok) throw new Error(data.error || 'No pudimos conectar con el registro.');
     return data;
   }
-  async function checkConnection() {
-    try {
-      const status = await api('?action=status');
-      if (!submitting && !submitted) publicStatus.textContent = status.configured ? '' : 'El registro aún no está conectado. Puedes intentar enviar tu correo de nuevo más tarde.';
-    } catch {
-      if (!submitting && !submitted) publicStatus.textContent = 'No pudimos comprobar el registro. Puedes intentar enviar tu correo de nuevo más tarde.';
-    }
-  }
-  form.addEventListener('input', () => { if (submitted) { submitted = false; publicStatus.textContent = ''; } });
-  addEventListener('focus', () => { void checkConnection(); });
-  addEventListener('pageshow', () => { void checkConnection(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) void checkConnection(); });
-  addEventListener('hashchange', () => { if (['#news', '#blog'].includes(location.hash)) void checkConnection(); });
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (submit.disabled) return;
-    submitting = true;
-    submit.disabled = true;
-    publicStatus.textContent = 'Guardando tu correo…';
-    try {
-      await api('', 'POST', {
-        email: form.elements.email.value.trim(),
-        consent: form.elements.consent.checked,
-        company: form.elements.company.value.trim()
-      });
-      publicStatus.textContent = '¡Listo! Guardamos tu correo. Pronto recibirás la carta de Alpaca ♡';
-      submitted = true;
-      form.reset();
-    } catch (error) {
-      publicStatus.textContent = `${error.message} Tu correo no se guardó.`;
-    } finally { submitting = false; submit.disabled = false; }
-  });
   function showDashboard() {
     location.hash = '#inicio';
     dashboard.hidden = false;
@@ -98,7 +61,7 @@
       await api(`?action=delete&id=${encodeURIComponent(id)}`, 'DELETE', {});
       visible = visible.filter(item => item.id !== id);
       render();
-      adminStatus.textContent = 'Correo borrado del almacenamiento de MAROHE.';
+      adminStatus.textContent = 'Correo borrado del almacenamiento de La Tuks.';
     } catch (error) { adminStatus.textContent = error.message; }
   }
   byId('newsletter-admin-open').addEventListener('click', showDashboard);
@@ -130,5 +93,4 @@
       adminStatus.textContent = `${visible.length} correos copiados. Pégalos en Substack antes de borrarlos.`;
     } catch { adminStatus.textContent = 'No se pudo copiar automáticamente. Selecciona los correos de la lista.'; }
   });
-  void checkConnection();
 })();

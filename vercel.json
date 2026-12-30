@@ -28,10 +28,11 @@
       ]
     }
   ],
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/blog/:id",
-      "destination": "/api/post?id=:id"
+      "source": "/blog/:path*",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }

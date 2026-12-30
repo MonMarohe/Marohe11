@@ -12,25 +12,27 @@ function route(){
   const hashParts=(location.hash.slice(1)||'inicio').split('/');
   let view=hashParts[0];
   const productId=view==='projects'&&/^[a-z0-9-]+$/.test(hashParts[1]||'')?`producto-${hashParts[1]}`:null;
-  const requested=view;
+  // Bookmarks for the former catalog now go directly to the official shop.
+  if ((view==='tienda' || view==='projects') && ['tukituks','bubble-tea'].includes(hashParts[1])) {
+    location.replace('https://tuksbubbles.vercel.app/');
+    return;
+  }
   if(view==='podcast'||view==='news'||view==='episodios')view='inicio';
   if(['agency','proyectos'].includes(view))view='about';
-  if(!['inicio','blog','projects','tienda','play','about','events','australia','peru','usa','fuel','juego','city','blocks','match','explorar','proyectos','episodios','productora'].includes(view))view='inicio';
+  if(!['inicio','projects','tienda','play','about','events','australia','peru','usa','fuel','juego','city','blocks','match','explorar','proyectos','episodios','productora'].includes(view))view='inicio';
   const name=view==='events'?'explorar':view,navName=['australia','peru','usa','fuel','juego','city','blocks','match'].includes(name)?'play':(['explorar'].includes(name)?'projects':name);
   document.body.dataset.page=name;document.body.dataset.view=view;
   $$('.page').forEach(el=>el.hidden=el.id!==name);
-  const storeCategory=name==='projects'?(['teatro','crush'].includes(hashParts[1])?'teatro':['libro','amazonicare','brands','marohe-club'].includes(hashParts[1])?'libro':['bubble-tea','tukituks'].includes(hashParts[1])?'bubble-tea':null):null;
-  if($('#store-categories'))$('#store-categories').hidden=Boolean(storeCategory);
-  if($('#store-theater'))$('#store-theater').hidden=storeCategory!=='teatro';
-  if($('#store-books'))$('#store-books').hidden=storeCategory!=='libro';
-  if($('#store-amazonicare'))$('#store-amazonicare').hidden=true;
-  if($('#store-tukituks'))$('#store-tukituks').hidden=storeCategory!=='bubble-tea';
-  const shopCategory=name==='tienda'&&['amazonicare','tukituks','musica'].includes(hashParts[1])?hashParts[1]:'all';
-  const shopProduct=name==='tienda'&&['fundamentos','boba-kit','boba-regalo','cancion-personalizada'].includes(hashParts[2])?hashParts[2]:null;
-  if($('#shop-catalog'))$('#shop-catalog').hidden=Boolean(shopProduct);
-  $$('[data-shop-listing]').forEach(item=>item.hidden=Boolean(shopProduct)||!(shopCategory==='all'||item.dataset.shopListing===shopCategory));
+  const projects={teatro:'theater',crush:'theater',libro:'books',amazonicare:'books',brands:'books','marohe-club':'books',ropa:'clothing'};
+  const project=name==='projects' && Object.hasOwn(projects,hashParts[1]) ? projects[hashParts[1]] : null;
+  $('#store-categories').hidden=!!project;
+  $$('#projects .welcome-store-group').forEach(group=>group.hidden=group.id!=='store-'+project);
+
+  const shopProduct=name!=='tienda' ? null :
+    hashParts[1]==='amazonicare' ? 'fundamentos' :
+    hashParts[1]==='musica' ? 'cancion-personalizada' : null;
+  $('#shop-catalog').hidden=!!shopProduct;
   $$('[data-shop-detail]').forEach(item=>item.hidden=item.dataset.shopDetail!==shopProduct);
-  $$('[data-shop-category-link]').forEach(link=>{const active=link.dataset.shopCategoryLink===shopCategory;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
   $$('nav a').forEach(a=>{const active=a.dataset.page===navName;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(name==='usa')window.usaGame?.refresh();else window.usaGame?.pause();if(name==='peru')window.peruGame?.refresh();else window.peruGame?.pause();if(name==='australia')window.australiaGame?.refresh();else window.australiaGame?.pause();if(name!=='juego'&&state==='playing')pauseGame();if(name!=='city')window.cityGame?.pause();if(name!=='blocks')window.blockGame?.pause();if(name!=='match')window.bobaGame?.pause();if(name==='fuel')window.platformGame?.refresh();else window.platformGame?.pause();
   $$('.welcome-store-card').forEach(card=>card.classList.toggle('is-featured',card.id===productId));
@@ -188,19 +190,13 @@ $('#install-help-close').onclick = () => $('#install-help').close(); $('#install
 installLabel();
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){let refreshed=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshed||!navigator.serviceWorker.controller)return;refreshed=true;location.reload()});navigator.serviceWorker.register('./sw.js').then(r=>r.update()).catch(()=>{});}
 if(document.modelContext?.registerTool){try{Promise.resolve(document.modelContext.registerTool({name:'read_game_progress',description:'Lee los mundos y recompensas del juego de este dispositivo.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({world:worlds[current].name,state,sparks:collected,total,hearts,rewards:progress.won.map(i=>worlds[i].reward)})})).catch(()=>{})}catch{}}
-const shopTitle=$('#shop-title');if(shopTitle){shopTitle.innerHTML='Creaciones de <em>LA TUKS.</em>';const shopCopy=shopTitle.nextElementSibling;if(shopCopy)shopCopy.textContent='Estas son todas las creaciones de La Tuks: libros, kits y pequeñas fiestas para leer, preparar y regalar.';const shopEyebrow=shopTitle.closest('.shop-catalog-heading')?.querySelector('.eyebrow');if(shopEyebrow)shopEyebrow.textContent='SHOP · MARCAS Y CREACIONES'}const amazonTextWalker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let amazonTextNode;while(amazonTextNode=amazonTextWalker.nextNode())amazonTextNode.nodeValue=amazonTextNode.nodeValue.replace(/AmazoniCare Club/gi,'AmazoniCare').replace(/AMAZONICARE CLUB/g,'AMAZONICARE');renderProducts();renderCart();renderWorlds();reset();updateBrandLabels();route();
-
-function mountMusicShop(){const sidebar=$('.shop-sidebar'),listings=$('.shop-listings'),content=$('.shop-content');if(!sidebar||!listings||!content||$('[data-shop-detail="cancion-personalizada"]'))return;const musicLink='<a href="#tienda/musica" data-shop-category-link="musica">Música</a>',sidebarNote=$('.shop-sidebar p');if(sidebarNote)sidebarNote.insertAdjacentHTML('beforebegin',musicLink);else sidebar.insertAdjacentHTML('beforeend',musicLink);listings.insertAdjacentHTML('beforeend','<article class="shop-listing shop-listing-music" data-shop-listing="musica"><a href="#tienda/musica/cancion-personalizada" class="shop-product-image music-product-art" aria-label="Ver canción personalizada"><span aria-hidden="true">♫</span></a><div><span>MAROHE MUSIC · CANCIÓN PERSONALIZADA</span><h2>Tu historia en canción</h2><p>Un regalo original, escrito y producido exclusivamente para ti.</p><a href="#tienda/musica/cancion-personalizada" class="shop-view-product">Ver servicio</a></div></article>');content.insertAdjacentHTML('beforeend','<article class="shop-detail shop-music-detail" data-shop-detail="cancion-personalizada" hidden><a href="#tienda/musica" class="shop-back">← Música</a><div class="shop-detail-grid"><div class="music-detail-art" aria-hidden="true"><span>♫</span><small>MAROHE MUSIC</small></div><div><span>MAROHE MUSIC · CANCIÓN PERSONALIZADA</span><h1>Un regalo inolvidable, convertido en canción.</h1><p>Transformo tu historia en una canción completamente original y personalizada. Cada letra es única, escrita exclusivamente para ti: sin plantillas ni letras genéricas. Disponible en español e inglés.</p><h2>¿Cómo funciona?</h2><p>Cuéntame los detalles que te gustaría incluir y me encargo del resto: composición, letra, voces y producción musical. Es perfecto para aniversarios, bodas, cumpleaños, pedidas de mano, graduaciones, baby showers, homenajes y cualquier celebración especial. También puedo crear jingles para publicidad y canciones para cualquier otra ocasión.</p><h2>¿Qué recibirás?</h2><p>Un archivo de audio con acabado profesional, listo para regalar o guardar como recuerdo. Entrega rápida y revisiones incluidas.</p><p class="shop-production-note">Utilizo herramientas profesionales de inteligencia artificial para conseguir un sonido de alta calidad, con acabado de estudio.</p><a class="shop-instagram" href="https://www.instagram.com/marohemusic/" target="_blank" rel="noopener noreferrer">Comprar por Instagram @marohemusic</a></div></div></article>');route()}
-mountMusicShop();
-function mountTukiTuksImages(){const doypack='assets/store-tukituks-doypack.png',gift='assets/store-tukituks-gift-box.png',birthdayGift='assets/store-tukituks-gift-birthday.png',compactGift='assets/store-tukituks-gift-compact.png';const projectCover=$('.store-category-cover[href="#projects/bubble-tea"] img'),projectDetail=$('#store-tukituks img');if(projectCover){projectCover.src=doypack;projectCover.alt='Doypack TukiTuks Bubble Kit'}if(projectDetail){projectDetail.src=doypack;projectDetail.alt='Doypack TukiTuks Bubble Kit'}const listings=$$('[data-shop-listing="tukituks"] img');if(listings[0]){listings[0].src=doypack;listings[0].alt='Doypack TukiTuks Bubble Kit'}if(listings[1]){listings[1].src=gift;listings[1].alt='Caja TukiTuks Fiesta Bubble Tea'}const kitDetail=$('[data-shop-detail="boba-kit"] img'),giftDetail=$('[data-shop-detail="boba-regalo"] img');if(kitDetail){kitDetail.src=doypack;kitDetail.alt='Doypack TukiTuks Bubble Kit'}if(giftDetail){giftDetail.src=gift;giftDetail.alt='Caja TukiTuks Fiesta Bubble Tea';const detail=giftDetail.closest('[data-shop-detail]'),copy=detail?.querySelector('p');if(copy)copy.textContent='Bebidas boba y kits preparados bajo pedido, presentados en cajitas para regalar. Puedes personalizarlos con una tarjeta para cumpleaños, aniversarios y otras celebraciones.';if(detail&&!detail.querySelector('.shop-gift-gallery'))detail.insertAdjacentHTML('beforeend','<div class="shop-gift-gallery" aria-label="Opciones de caja TukiTuks"><img loading="lazy" src="'+birthdayGift+'" alt="Kit TukiTuks personalizado para cumpleaños"><img loading="lazy" src="'+compactGift+'" alt="Contenido compacto del kit Bubble Tea TukiTuks"></div>')}}
-mountTukiTuksImages();
+renderProducts();renderCart();renderWorlds();reset();updateBrandLabels();route();
 
 function applyLaTuksBranding(root=document.body){
   const rename=value=>typeof value==='string'?value.replace(/\bmarohe\b/gi,match=>match===match.toUpperCase()?'LA TUKS':'La Tuks'):value;
   const walk=node=>{if(node.nodeType===Node.TEXT_NODE){const next=rename(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next;return}if(node.nodeType!==Node.ELEMENT_NODE)return;['alt','aria-label','title','placeholder'].forEach(attribute=>{if(node.hasAttribute(attribute)){const next=rename(node.getAttribute(attribute));if(next!==node.getAttribute(attribute))node.setAttribute(attribute,next)}});node.childNodes.forEach(walk)};
   walk(root);
   document.title='La Tuks · Arte, creatividad y amor propio';
-  document.querySelectorAll('.shop-music-detail .shop-instagram').forEach(link=>{link.href='https://www.instagram.com/la_tuks/';link.textContent='Comprar por Instagram @la_tuks'});
 }
 addEventListener('DOMContentLoaded',()=>applyLaTuksBranding());
 

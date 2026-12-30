@@ -1,5 +1,5 @@
 'use strict';
-(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./ar-engine.js'):root.BunnyAR,typeof module==='object'&&module.exports?require('./blog-media.js'):root.BunnyBlogMedia);if(typeof module==='object'&&module.exports)module.exports=api;else root.BunnyCityContent=api;})(typeof window==='object'?window:globalThis,(AR,media)=>{
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./ar-engine.js'):root.BunnyAR,typeof module==='object'&&module.exports?require('./city-media.js'):root.BunnyCityMedia);if(typeof module==='object'&&module.exports)module.exports=api;else root.BunnyCityContent=api;})(typeof window==='object'?window:globalThis,(AR,media)=>{
   const KEY='mate-city-content-v1';
   const bounds=[[-12.6,-77.25],[-11.65,-76.65]];
   const rewards={Sombra:{symbol:'♧',color:'#b7e5d8'},Quincha:{symbol:'▧',color:'#eac7a1'},Luz:{symbol:'✦',color:'#f8de9f'},Ideas:{symbol:'◇',color:'#dfc7f2'},Encuentro:{symbol:'♡',color:'#ffd2df'}};

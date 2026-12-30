@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#16131c">
 <meta name="description" content="La Tuks es un universo creativo nacido en Lima que combina diseño, arte, espiritualidad y tecnología. La Tuks crea productos, espacios, experiencias y pequeños rituales para volver a ti.">
 <title>La Tuks · Arte, creatividad y amor propio</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="La Tuks"><meta property="og:title" content="La Tuks · Cultura para jugar"><meta property="og:description" content="Un universo creativo nacido en Lima: arte, teatro, juegos y nuevas historias."><meta property="og:url" content="https://latuks.vercel.app/"><meta property="og:image" content="https://latuks.vercel.app/assets/la-tuks-venus.webp"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="La Tuks"><meta property="og:title" content="La Tuks · Cultura para jugar"><meta property="og:description" content="Un universo creativo nacido en Lima: arte, teatro, juegos y nuevas historias."><meta property="og:url" content="https://latuks.vercel.app/"><meta property="og:image" content="https://latuks.vercel.app/assets/tuks-bubble-world.webp"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="assets/marohe-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="./src/css/style.css">
@@ -30,40 +30,177 @@
 <link rel="stylesheet" href="./src/css/marohe.css">
 <link rel="stylesheet" href="./src/css/play-marohe.css">
 <link rel="stylesheet" href="./src/css/welcome-mate.css">
-<link rel="stylesheet" href="./src/css/blog-dashboard.css">
 <link rel="stylesheet" href="./src/css/marohe-neon.css">
 <link rel="stylesheet" href="./src/css/marohe-vitrales.css">
 <link rel="stylesheet" href="./src/css/mate-games.css">
+<link rel="stylesheet" href="./src/css/music.css">
 </head>
 <body data-page="inicio">
 <header>
 <a href="#inicio" class="brand" aria-label="La Tuks, inicio">
 <span class="brand-text">LA TUKS</span>
 </a>
-<nav aria-label="Navegación principal"><a href="#inicio" data-page="inicio">HOME</a><a href="#agency" data-page="about">STUDIO</a><a href="#blog" data-page="blog">BLOG</a><a href="#projects" data-page="projects">PROJECTS</a><a href="#play/games" data-page="play">PLAY</a><a href="#tienda" data-page="tienda">SHOP</a></nav>
+<nav aria-label="Navegación principal"><a href="#inicio" data-page="inicio">HOME</a><a href="#agency" data-page="about">STUDIO</a><a href="#projects" data-page="projects">PROJECTS</a><a href="#play/games" data-page="play">PLAY</a><a href="#tienda" data-page="tienda">SHOP</a></nav>
 <button id="install" hidden>Instalar app</button>
 <span class="header-note">ARTE · CREATIVIDAD · AMOR PROPIO</span>
 </header>
 <main>
 <section id="inicio" class="page">
-<div class="catalog-hero marohe-heart-hero"><div class="marohe-hero-slideshow" aria-label="Selección de proyectos de La Tuks"><img fetchpriority="high" src="assets/la-tuks-venus.webp" width="1672" height="941" alt="Venus entre cortinas de terciopelo bajo un planeta anillado y un cielo de estrellas"><img loading="lazy" decoding="async" src="assets/hero-slides/marohe-laboratorio.jpg" alt="La Tuks en un laboratorio creativo con pelo rosa y gafas de corazón"><img loading="lazy" decoding="async" src="assets/hero-slides/chica-teatro.webp" alt="Actriz sobre un escenario bajo luz azul"></div><div class="hero-copy"><span class="original-label">LIMA, PERÚ · UN UNIVERSO CREATIVO</span><h1 class="hero-wordmark">LA TUKS</h1><h2 class="marohe-manifesto">Formula, crea, diseña, <em>juega!</em></h2><div class="hero-actions"><a class="marohe-cta" href="#agency">Studio ↗</a></div></div></div>
+<div class="catalog-hero marohe-heart-hero"><div class="marohe-hero-slideshow" aria-label="Selección de proyectos de La Tuks"><img fetchpriority="high" src="assets/tuks-bubble-world.webp" width="1671" height="941" alt="Tuks Bubble World. Bubble tea de matcha, taro y mango entre flores y pequeños extraterrestres"><img loading="lazy" decoding="async" src="assets/la-tuks-venus.webp" width="1672" height="941" alt="Venus entre cortinas de terciopelo bajo un planeta anillado y un cielo de estrellas"><img loading="lazy" decoding="async" src="assets/hero-slides/marohe-laboratorio.jpg" alt="La Tuks en un laboratorio creativo con pelo rosa y gafas de corazón"><img loading="lazy" decoding="async" src="assets/hero-slides/chica-teatro.webp" alt="Actriz sobre un escenario bajo luz azul"></div><div class="hero-copy"><span class="original-label">LIMA, PERÚ · UN UNIVERSO CREATIVO</span><h1 class="hero-wordmark">LA TUKS</h1><h2 class="marohe-manifesto">Formula, crea, diseña, <em>juega!</em></h2><div class="hero-actions"><a class="marohe-cta" href="#agency">Studio ↗</a></div></div></div>
 
- </section>
+ <section id="newsletter-dashboard" class="newsletter-dashboard" hidden aria-labelledby="newsletter-dashboard-title"><div class="newsletter-dashboard-head"><div><span class="eyebrow">SOLO ADMINISTRADORA</span><h2 id="newsletter-dashboard-title">Correos recibidos</h2><p>Copia los mails para subirlos manualmente a Substack y bórralos cuando termines.</p></div><button id="newsletter-dashboard-close" type="button">Cerrar ✕</button></div><form id="newsletter-admin-login" class="newsletter-admin-login"><label for="newsletter-admin-password">Contraseña del panel</label><input id="newsletter-admin-password" type="password" autocomplete="current-password" required><button type="submit">Entrar</button></form><div id="newsletter-admin-content" hidden><div class="newsletter-admin-actions"><button id="newsletter-copy" type="button">Copiar correos de esta página</button><button id="newsletter-refresh" type="button">Actualizar</button><button id="newsletter-admin-logout" type="button">Salir</button></div><p id="newsletter-count"></p><div id="newsletter-admin-list" class="newsletter-admin-list"></div><button id="newsletter-next" type="button" hidden>Ver más correos</button></div><p id="newsletter-admin-status" role="status" aria-live="polite"></p></section>
+</section>
 <section id="projects" class="page welcome-store" hidden aria-labelledby="store-title">
-<div class="welcome-store-hero"><div><span class="welcome-kicker">MAROHE · PROYECTOS CREATIVOS</span><h1 id="store-title">Ideas para crear.<br><em>Mundos para jugar.</em></h1><p>Explora proyectos de juego, arte, teatro y creatividad que nacen para convertirse en experiencias.</p></div><span class="store-spark" aria-hidden="true">✦</span></div>
+<div class="welcome-store-hero"><div><span class="welcome-kicker">LA TUKS · PROYECTOS CREATIVOS</span><h1 id="store-title">Ideas para crear.<br><em>Mundos para jugar.</em></h1><p>Explora el teatro, los libros, el bubble tea y la ropa de La Tuks.</p></div><span class="store-spark" aria-hidden="true">✦</span></div>
 <div id="store-categories" class="store-category-covers">
-<a class="store-category-cover" href="#projects/teatro" aria-label="Explorar Teatro"><img src="assets/marohe-theater-hero.jpg" alt="Teatro"><div><span>01 · MAROHE</span><h2>Teatro</h2><p>Obras, personajes y escenas que invitan a mirar distinto.</p><strong>Explorar el proyecto ↗</strong></div></a>
-<a class="store-category-cover" href="#projects/libro" aria-label="Explorar Libro"><img src="assets/store-amazonicare-book.jpg" alt="Libro Fundamentos del Amor Propio"><div><span>03 · LA TUKS</span><h2>Libro</h2><p>Libros y creaciones para acompañar procesos sensibles.</p><strong>Explorar el libro ↗</strong></div></a>
-<a class="store-category-cover" href="#projects/bubble-tea" aria-label="Explorar Bubble Tea"><img src="assets/store-tukituks-kit.jpg" alt="Bubble Tea Kit"><div><span>04 · LA TUKS</span><h2>Bubble Tea</h2><p>Kits y pequeñas fiestas para preparar y compartir.</p><strong>Explorar Bubble Tea ↗</strong></div></a>
+<a class="store-category-cover" href="#projects/teatro" aria-label="Explorar Teatro"><img src="assets/marohe-theater-hero.jpg" alt="Teatro"><div><span>01 · LA TUKS</span><h2>Teatro</h2><p>Obras, personajes y escenas que invitan a mirar distinto.</p><strong>Explorar el proyecto ↗</strong></div></a>
+<a class="store-category-cover" href="#projects/libro" aria-label="Explorar Libro"><img src="assets/store-amazonicare-book.jpg" alt="Libro Fundamentos del Amor Propio"><div><span>02 · LA TUKS</span><h2>Libro</h2><p>Libros y creaciones para acompañar procesos sensibles.</p><strong>Explorar el libro ↗</strong></div></a>
+<a class="store-category-cover" href="https://tuksbubbles.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Bubble Tea, abrir Tuks Bubbles en otra pestaña"><img loading="lazy" decoding="async" src="assets/store-tukituks-doypack.png" alt="Bolsa del kit de bubble tea de TukiTuks"><div><span>03 · LA TUKS</span><h2>Bubble Tea</h2><p>Prepara tu boba tea en casa con los kits de Tuks Bubbles.</p><strong>Visitar Tuks Bubbles ↗</strong></div></a>
+<a class="store-category-cover clothing-cover" href="#projects/ropa" aria-label="Marca de ropa, próximamente. Ver el polo Alien Attack"><img loading="lazy" decoding="async" src="assets/la-tuks-alien-attack.webp" width="1122" height="1402" alt="Polo crema de La Tuks con estampado retro Alien Attack, ovnis y extraterrestres"><div><span>04 · LA TUKS</span><h2>Marca de ropa</h2><p>Próximamente</p><strong>Ver el polo ↗</strong></div></a>
 </div>
 <div id="store-theater" class="welcome-store-group" hidden><div class="store-category-heading"><a href="#projects">← Todos los proyectos</a><h2>Teatro</h2><p>Diseñé la escenografía y el vestuario de estas producciones, creando espacios y siluetas para acompañar cada historia.</p></div><article id="producto-crush" class="welcome-store-card theater-project" tabindex="-1"><div><span>TEATRO · PROYECTO</span><h3>Crush</h3><p>Creé este proyecto teatral en The Banff Centre, en Canadá.</p><div class="theater-gallery"><img loading="lazy" src="assets/crush-01.jpg" alt="Escena de Crush: intérprete bajo luces azules"><img loading="lazy" src="assets/crush-02.jpg" alt="Escena de Crush: dos intérpretes en diálogo"><img loading="lazy" src="assets/crush-03.jpg" alt="Escena de Crush: intérpretes sobre el escenario"><img loading="lazy" src="assets/crush-04.jpg" alt="Escena de Crush: conductor y elenco entre humo azul"></div></div></article><article class="welcome-store-card theater-project theater-portfolio" tabindex="-1"><div><span>ESCENOGRAFÍA · VESTUARIO</span><h3>Diseño para escena</h3><p>Una selección de espacios, atmósferas y vestuarios diseñados para proyectos teatrales.</p><div class="theater-portfolio-gallery"><img loading="lazy" src="assets/theater-portfolio/01-11253956_1482864392032895_957278821083812220_n.jpg" alt="Escena teatral con orquesta"><img loading="lazy" src="assets/theater-portfolio/02-11892273_1482864328699568_1816500778710734751_n.jpg" alt="Intérpretes en escena"><img loading="lazy" src="assets/theater-portfolio/03-11056446_1482864298699571_2877599857256238646_n.jpg" alt="Solista y orquesta sobre el escenario"><img loading="lazy" src="assets/theater-portfolio/04-11834755_1482864188699582_8651529356640562686_o.jpg" alt="Escena teatral con intérpretes"><img loading="lazy" src="assets/theater-portfolio/05-11060256_1482863888699612_6691104698070273375_n.jpg" alt="Vestuario teatral en escena"><img loading="lazy" src="assets/theater-portfolio/06-11870807_1482863865366281_686764610031768203_n.jpg" alt="Intérpretes con vestuario teatral"><img loading="lazy" src="assets/theater-portfolio/07-11891190_1482863852032949_451725586133820147_n.jpg" alt="Dúo teatral con piano"><img loading="lazy" src="assets/theater-portfolio/08-11880367_1482863785366289_8119285953925507187_n.jpg" alt="Escena teatral con piano"><img loading="lazy" src="assets/theater-portfolio/09-11880509_1482863678699633_8106569019177913423_n.jpg" alt="Actor sobre escenario"><img loading="lazy" src="assets/theater-portfolio/10-1bdfa2_39a872451f2e481aa4df9c796a186106.jpg" alt="Escenografía de cocina en teatro"><img loading="lazy" src="assets/theater-portfolio/11-1bdfa2_2ff3e430e5864c0d9c513643827d70ff.jpg" alt="Actrices en escenografía de cocina"><img loading="lazy" src="assets/theater-portfolio/12-1bdfa2_a907a26b74d54e309b41665f0235d8b6.jpg" alt="Escenografía teatral iluminada"><img loading="lazy" src="assets/theater-portfolio/13-1bdfa2_392286d1c69248a2bedaeca7bb055be3.jpg" alt="Escena de cocina en teatro"><img loading="lazy" src="assets/theater-portfolio/14-1bdfa2_25a5c2b31c554db7aeabb064b40c7926.jpg" alt="Escenografía de dormitorio iluminada"><img loading="lazy" src="assets/theater-portfolio/15-1bdfa2_9d8d90975c2843f390c156f618f07965.jpg" alt="Pasarela escénica teatral"><img loading="lazy" src="assets/theater-portfolio/16-1bdfa2_c3e64234e5ff4e7588347528c0930db7.jpg" alt="Escenografía geométrica en escena"><img loading="lazy" src="assets/theater-portfolio/17-1bdfa2_a370821605804d6884ea884df60ced60.jpg" alt="Elenco en escenografía geométrica"><img loading="lazy" src="assets/theater-portfolio/18-1bdfa2_cba2ae03d9a54e03b96e61987c853ae4.jpg" alt="Detalle teatral con manzana"><img loading="lazy" src="assets/theater-portfolio/19-1bdfa2_53b17500776f43f5a62664c03c44c22c.jpg" alt="Actrices en vestuario de boda"><img loading="lazy" src="assets/theater-portfolio/20-1bdfa2_b0a952c21fdb45798cf5e465c24d67df.jpg" alt="Escenografía arquitectónica blanca"><img loading="lazy" src="assets/theater-portfolio/21-1bdfa2_4f71863648684f078c3d0b9229d5792e.jpg" alt="Escenografía teatral con marcos"><img loading="lazy" src="assets/theater-portfolio/22-1bdfa2_32b3e3c70a4b494ab002e991fc91ae47.jpg" alt="Escenario con arquitectura de marcos"><img loading="lazy" src="assets/theater-portfolio/23-1bdfa2_c70c77140e784b3ab4d94a7b6122037c.jpg" alt="Escena entre paneles blancos"><img loading="lazy" src="assets/theater-portfolio/24-1bdfa2_56d99f6a09454a3189a1610d81be776b.jpg" alt="Escenografía iluminada en naranja"><img loading="lazy" src="assets/theater-portfolio/25-1bdfa2_af1094778941464d945af4c78ea5fe35.jpg" alt="Escenario teatral en luz naranja"><img loading="lazy" src="assets/theater-portfolio/26-1bdfa2_1e0b1a09db4f49cf898ec5ada4d416cb.jpg" alt="Escenario teatral iluminado de azul"><img loading="lazy" src="assets/theater-portfolio/27-1bdfa2_e226caa17e02487098933f82d5291337.jpg" alt="Bastidores de escenografía"><img loading="lazy" src="assets/theater-portfolio/28-1bdfa2_b6012b2070e942a782c29c5df3825143.jpg" alt="Escenografía iluminada en violeta"><img loading="lazy" src="assets/theater-portfolio/29-1bdfa2_78c74f7afe8544288838660c620bdf51.jpg" alt="Vista general de escenografía"><img loading="lazy" src="assets/theater-portfolio/30-1bdfa2_d526880b49944a38ba6ffe3c67ee26e0.jpg_850.jpg" alt="Escenografía teatral de interiores"></div></div></article></div>
 <div id="store-books" class="welcome-store-group" hidden><div class="store-category-heading"><a href="#projects">← Todos los proyectos</a><h2>Libros</h2><p>Proyectos editoriales para mirar, sentir y crear desde otros lugares.</p></div><article id="producto-fundamentos" class="welcome-store-card theater-project book-project" tabindex="-1"><img loading="lazy" src="assets/marohe-fundamentos-amazonicare.jpg" alt="Portada de Fundamentos del Amor Propio para Empáticos"><div><span>LIBRO · AMAZONICARE</span><h3>Fundamentos del Amor Propio para Empáticos</h3><p>Un libro para acercarte a tus procesos con sensibilidad, imaginación y cuidado.</p><span class="coming-soon">Próximamente</span></div></article></div>
 <div id="store-amazonicare" class="welcome-store-group" hidden><div class="store-category-heading"><a href="#projects">← Todos los proyectos</a><h2>AmazoniCare</h2><p>Libros y creaciones que acompañan procesos de sensibilidad, cuidado e imaginación.</p></div><article class="welcome-store-card theater-project book-project" tabindex="-1"><img loading="lazy" src="assets/store-amazonicare-book.jpg" alt="Libro Fundamentos del Amor Propio para Personas Sensibles"><div><span>AMAZONICARE · LIBRO</span><h3>Fundamentos del Amor Propio</h3><p>Un libro para personas sensibles, pensado para volver a ti con palabras, rituales y cuidado.</p><span class="coming-soon">Próximamente</span></div></article></div>
-<div id="store-tukituks" class="welcome-store-group" hidden><div class="store-category-heading"><a href="#projects">← Todos los proyectos</a><h2>Bubble Tea</h2><p>Kits para preparar boba tea y celebraciones pequeñas hechas para compartir.</p></div><article class="welcome-store-card theater-project book-project" tabindex="-1"><img loading="lazy" src="assets/store-tukituks-kit.jpg" alt="Bubble Tea Kit"><div><span>BUBBLE TEA KIT</span><h3>La fiesta la haces tú</h3><p>Un kit de boba tea para preparar sabores taro, matcha o mango con tapioca, creamer, vaso y sorbete.</p><a class="map-link" href="https://tuksbubbles.vercel.app" target="_blank" rel="noopener noreferrer">Abrir Tuks Bubbles ↗</a></div></article></div>
-<p class="welcome-store-note">Proyectos creados por MAROHE.</p>
+<div id="store-clothing" class="welcome-store-group" hidden>
+  <div class="store-category-heading"><a href="#projects">← Todos los proyectos</a></div>
+  <article class="clothing-project" aria-labelledby="clothing-title">
+    <img loading="lazy" decoding="async" src="assets/la-tuks-alien-attack.webp" width="1122" height="1402" alt="Polo crema de La Tuks con estampado retro Alien Attack, ovnis y extraterrestres">
+    <div>
+      <span class="welcome-kicker">04 · LA TUKS</span>
+      <h2 id="clothing-title">Marca de ropa</h2>
+      <span class="clothing-status">Próximamente</span>
+      <h3>Polo Alien Attack</h3>
+      <p>Una invasión de ovnis, gatos y extraterrestres en un polo de estilo retro. Pronto podrás comprarlo aquí.</p>
+    </div>
+  </article>
+</div>
+<p class="welcome-store-note">Proyectos creados por La Tuks.</p>
 </section>
-<section id="tienda" class="page marohe-shop" hidden aria-labelledby="shop-title">
-<div class="shop-layout"><aside class="shop-sidebar" aria-label="Categorías de tienda"><span class="shop-sidebar-title">CATEGORÍAS</span><a href="#tienda" data-shop-category-link="all">Todo</a><a href="#tienda/amazonicare" data-shop-category-link="amazonicare">AmazoniCare Club</a><a href="#tienda/tukituks" data-shop-category-link="tukituks">TukiTuks</a><p>Más marcas y creaciones llegarán pronto.</p></aside><div class="shop-content"><div id="shop-catalog"><header class="shop-catalog-heading"><span class="eyebrow">TIENDA · MARCAS Y CREACIONES</span><h1 id="shop-title">Encuentra algo<br><em>hecho para ti.</em></h1><p>Elige una categoría o descubre todas las creaciones de MAROHE.</p></header><div class="shop-listings"><article class="shop-listing" data-shop-listing="amazonicare"><a href="#tienda/amazonicare/fundamentos" class="shop-product-image"><img loading="lazy" src="assets/store-amazonicare-book.jpg" alt="Portada de Fundamentos del Amor Propio para Personas Sensibles"></a><div><span>AMAZONICARE CLUB</span><h2>Fundamentos del Amor Propio</h2><p>Libro para personas sensibles.</p><a href="#tienda/amazonicare/fundamentos" class="shop-view-product">Ver producto ↗</a></div></article><article class="shop-listing" data-shop-listing="tukituks"><a href="#tienda/tukituks/boba-kit" class="shop-product-image"><img loading="lazy" src="assets/store-tukituks-kit.jpg" alt="Doypack de TukiTuks Fiesta Boba"></a><div><span>TUKITUKS · BOBA TEA KIT</span><h2>Arma tu boba tea</h2><p>Taro, matcha o mango para preparar en casa.</p><a href="#tienda/tukituks/boba-kit" class="shop-view-product">Ver producto ↗</a></div></article><article class="shop-listing" data-shop-listing="tukituks"><a href="#tienda/tukituks/boba-regalo" class="shop-product-image"><img loading="lazy" src="assets/store-tukituks-gift.jpg" alt="Bolsa de regalo TukiTuks Fiesta Boba"></a><div><span>TUKITUKS · BAJO PEDIDO</span><h2>Boba listo para regalar</h2><p>Bebidas preparadas en cajitas para celebrar.</p><a href="#tienda/tukituks/boba-regalo" class="shop-view-product">Ver producto ↗</a></div></article></div></div><article class="shop-detail" data-shop-detail="fundamentos" hidden><a href="#tienda/amazonicare" class="shop-back">← AmazoniCare Club</a><div class="shop-detail-grid"><img src="assets/store-amazonicare-book.jpg" alt="Portada de Fundamentos del Amor Propio para Personas Sensibles"><div><span>AMAZONICARE CLUB · LIBRO</span><h1>Fundamentos del Amor Propio</h1><p>Un libro para personas sensibles: un acompañamiento hecho de palabras, rituales e imaginación para volver a ti.</p><a class="shop-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener">Pedir por Instagram ↗</a></div></div></article><article class="shop-detail" data-shop-detail="boba-kit" hidden><a href="#tienda/tukituks" class="shop-back">← TukiTuks</a><div class="shop-detail-grid"><img src="assets/store-tukituks-kit.jpg" alt="Doypack de TukiTuks Fiesta Boba"><div><span>TUKITUKS · BOBA TEA KIT</span><h1>Arma tu boba tea</h1><p>Elige taro, matcha o mango. Cada kit trae mezcla, creamer, tapioca para cocinar en 20 minutos, vaso y sorbete.</p><label>Sabor<select aria-label="Sabor del kit"><option>Taro</option><option>Matcha</option><option>Mango</option></select></label><label>Cantidad<select aria-label="Cantidad de kits"><option>1 kit · 1 persona</option><option>5 kits · 5 personas</option><option selected>15 kits · 15 personas</option></select></label><a class="shop-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener">Consultar por Instagram ↗</a></div></div></article><article class="shop-detail" data-shop-detail="boba-regalo" hidden><a href="#tienda/tukituks" class="shop-back">← TukiTuks</a><div class="shop-detail-grid"><img src="assets/store-tukituks-gift.jpg" alt="Bolsa de regalo TukiTuks Fiesta Boba"><div><span>TUKITUKS · BAJO PEDIDO</span><h1>Boba listo para regalar</h1><p>Bebidas boba preparadas bajo pedido, presentadas en cajitas para regalos, reuniones y celebraciones.</p><a class="shop-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener">Cotizar por Instagram ↗</a></div></div></article></div></div>
+<section id="tienda" class="page marohe-shop" hidden aria-label="Shop">
+<div class="shop-content">
+  <div id="shop-catalog">
+    <header class="shop-catalog-heading">
+      <span class="eyebrow">SHOP · MARCAS Y CREACIONES</span>
+      <h1 id="shop-title">Creaciones de <em>LA TUKS.</em></h1>
+      <p>Un libro para ti, bubble tea para compartir y canciones hechas a tu medida.</p>
+    </header>
+    <div class="shop-listings">
+      <article class="shop-listing"><a href="#tienda/amazonicare/fundamentos" class="shop-product-image"><img loading="lazy" src="assets/store-amazonicare-book.jpg" alt="Portada de Fundamentos del Amor Propio para Personas Sensibles"></a><div><span>AMAZONICARE</span><h2>Fundamentos del Amor Propio</h2><p>Libro para personas sensibles.</p><a href="#tienda/amazonicare/fundamentos" class="shop-view-product">Ver producto ↗</a></div></article>
+      <article class="shop-listing">
+        <a class="shop-product-image" href="https://tuksbubbles.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Tuks Bubbles en otra pestaña"><img loading="lazy" decoding="async" src="assets/store-tukituks-doypack.png" alt="Bolsa del kit de bubble tea de TukiTuks"></a>
+        <div><span>BUBBLE TEA</span><h2>Tuks Bubbles</h2><p>Descubre los kits y haz tu pedido en la tienda oficial.</p><a class="shop-view-product" href="https://tuksbubbles.vercel.app/" target="_blank" rel="noopener noreferrer">Visitar Tuks Bubbles ↗</a></div>
+      </article>
+      <article class="shop-listing shop-listing-music"><a href="#tienda/musica/cancion-personalizada" class="shop-product-image music-product-art" aria-label="Ver canción personalizada"><img src="assets/la-tuks-music.svg" width="660" height="530" alt="" loading="lazy" decoding="async"></a><div><span>LA TUKS MUSIC · CANCIÓN PERSONALIZADA</span><h2>Tu historia en canción</h2><p>Un regalo original, escrito y producido exclusivamente para ti.</p><a href="#tienda/musica/cancion-personalizada" class="shop-view-product">Ver servicio</a></div></article>
+    </div>
+  </div>
+  <article class="shop-detail" data-shop-detail="fundamentos" hidden><a href="#tienda" class="shop-back">← Shop</a><div class="shop-detail-grid"><img src="assets/store-amazonicare-book.jpg" alt="Portada de Fundamentos del Amor Propio para Personas Sensibles"><div><span>AMAZONICARE · LIBRO</span><h1>Fundamentos del Amor Propio</h1><p>Un libro para personas sensibles: un acompañamiento hecho de palabras, rituales e imaginación para volver a ti.</p><a class="shop-instagram" href="https://www.instagram.com/la_tuks/" target="_blank" rel="noopener noreferrer">Pedir por Instagram ↗</a></div></div></article>
+  <article class="shop-music-detail" data-shop-detail="cancion-personalizada" aria-labelledby="song-title" hidden>
+    <a href="#tienda" class="shop-back">← Shop</a>
+    <div class="song-hero">
+      <div>
+        <span class="song-kicker">La Tuks Music</span>
+        <h1 id="song-title">Tu historia, <br><em>hecha canción.</em></h1>
+        <p>Transformo tus recuerdos en una canción original, con una letra escrita solo para ti. En español o en inglés.</p>
+        <div class="song-actions">
+          <button type="button" id="song-start">Armar mi canción <span aria-hidden="true">↓</span></button>
+          <a href="https://www.instagram.com/latuks.arts/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Instagram de La Tuks Arts">@latuks.arts ↗</a>
+        </div>
+      </div>
+      <img src="assets/la-tuks-music.svg" width="660" height="530" alt="" decoding="async" loading="lazy">
+    </div>
+    <div class="song-service">
+      <div>
+        <h2>¿Qué podemos crear?</h2>
+        <p>Una canción para un cumpleaños, una boda o un aniversario. También hago homenajes, jingles para publicidad y canciones para cualquier otra ocasión.</p>
+      </div>
+      <div>
+        <h2>¿Qué recibirás?</h2>
+        <p>Me encargo de la letra, la composición, las voces y la producción. Recibirás un archivo de audio listo para regalar, con entrega rápida y revisiones incluidas.</p>
+      </div>
+      <p>Uso herramientas profesionales de inteligencia artificial para darle a tu canción un acabado de estudio.</p>
+    </div>
+    <div class="song-brief" id="song-brief" tabindex="-1">
+      <span class="song-kicker">Tu canción personalizada</span>
+      <h2>Cuéntame <em>tu idea.</em></h2>
+      <p>Completa los detalles y copia tu mensaje para enviármelo por Instagram.</p>
+      <form id="song-form" autocomplete="off">
+        <div class="song-fields">
+          <fieldset>
+            <legend><span>01</span> La dedicatoria</legend>
+            <label class="song-field">¿Para quién es la canción?
+              <input name="recipient" maxlength="80" required pattern=".*\S.*" placeholder="Ej. Ana, mi mejor amiga">
+            </label>
+            <label class="song-field">¿Cuál es la ocasión?
+              <select name="occasion" required>
+                <option value="">Elige una ocasión</option>
+                <option>Cumpleaños</option><option>Aniversario</option><option>Boda</option>
+                <option>Pedida de mano</option><option>Graduación</option><option>Baby shower</option>
+                <option>Homenaje</option><option>Amistad</option><option>Declaración de amor</option>
+                <option>Publicidad o jingle</option><option>Una sorpresa porque sí</option><option>Otra</option>
+              </select>
+            </label>
+            <label class="song-field" hidden>Cuéntame la ocasión
+              <input name="customOccasion" maxlength="90" pattern=".*\S.*" placeholder="Ej. La apertura de mi cafetería" disabled>
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend><span>02</span> El sonido</legend>
+            <fieldset class="song-options">
+              <legend>¿Qué género musical te gusta?</legend>
+              <label><input type="radio" name="genre" value="Pop" required><span>Pop</span></label>
+              <label><input type="radio" name="genre" value="Rock"><span>Rock</span></label>
+              <label><input type="radio" name="genre" value="Salsa"><span>Salsa</span></label>
+              <label><input type="radio" name="genre" value="Balada"><span>Balada</span></label>
+              <label><input type="radio" name="genre" value="Bachata"><span>Bachata</span></label>
+              <label><input type="radio" name="genre" value="Cumbia"><span>Cumbia</span></label>
+              <label><input type="radio" name="genre" value="Reguetón"><span>Reguetón</span></label>
+              <label><input type="radio" name="genre" value="Indie"><span>Indie</span></label>
+              <label><input type="radio" name="genre" value="Otro"><span>Otro</span></label>
+            </fieldset>
+            <label class="song-field" hidden>¿Qué género tienes en mente?
+              <input name="customGenre" maxlength="60" pattern=".*\S.*" placeholder="Ej. Jazz con un toque de bossa nova" disabled>
+            </label>
+            <fieldset class="song-options">
+              <legend>¿Qué voz prefieres?</legend>
+              <label><input type="radio" name="voice" value="Mujer" required><span>Mujer</span></label>
+              <label><input type="radio" name="voice" value="Hombre"><span>Hombre</span></label>
+              <label><input type="radio" name="voice" value="Sorpréndeme"><span>Sorpréndeme</span></label>
+            </fieldset>
+            <fieldset class="song-options">
+              <legend>¿En qué idioma?</legend>
+              <label><input type="radio" name="language" value="Español" required><span>Español</span></label>
+              <label><input type="radio" name="language" value="Inglés"><span>Inglés</span></label>
+            </fieldset>
+          </fieldset>
+          <fieldset>
+            <legend><span>03</span> Tu historia</legend>
+            <label class="song-field">¿Qué cualidades o detalles quieres incluir?
+              <textarea name="details" rows="3" maxlength="600" placeholder="Su risa, ese apodo que solo tú usas o lo que hace especial a tu marca…" required></textarea>
+            </label>
+            <label class="song-field">Tus recuerdos favoritos <small>(opcional)</small>
+              <textarea name="memories" rows="3" maxlength="600" placeholder="Todavía me acuerdo de aquel viaje en el que…"></textarea>
+            </label>
+            <label class="song-field">Un mensaje desde el corazón <small>(opcional)</small>
+              <textarea name="heart" rows="3" maxlength="600" placeholder="Lo que siempre quise decirte es…"></textarea>
+            </label>
+          </fieldset>
+        </div>
+        <aside class="song-summary" aria-labelledby="song-preview-title">
+          <span class="song-kicker">Vista previa</span>
+          <h3 id="song-preview-title">Tu mensaje <span aria-hidden="true">♡</span></h3>
+          <textarea id="song-preview" readonly aria-labelledby="song-preview-title" rows="9"></textarea>
+          <button id="song-copy" type="submit" disabled>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>
+            Copiar mensaje
+          </button>
+          <p role="status" id="song-status"></p>
+          <a class="shop-instagram" href="https://www.instagram.com/latuks.arts/" target="_blank" rel="noopener noreferrer">Abrir Instagram @latuks.arts ↗</a>
+          <p>Pega el mensaje en el chat y envíalo cuando quieras. Solo tú decides qué compartir.</p>
+        </aside>
+      </form>
+    </div>
+  </article>
+</div>
 </section>
 <section id="productora" class="page productora-page" hidden aria-labelledby="productora-title"><div><span class="eyebrow">MAROHE · PRODUCTORA</span><h1 id="productora-title">Teatro y cine<br><em>por venir.</em></h1><p>Una productora para futuras obras de teatro, cine y nuevos mundos por contar.</p><span class="coming-soon">Próximamente</span></div></section>
 <section id="explorar" class="page ar-page" hidden>
@@ -83,7 +220,7 @@
 <section id="ar-eventos-panel" class="ar-panel" hidden><div class="ar-passport-heading"><span class="ar-kicker">UN SELLO. UN ENCUENTRO. UNA IDEA NUEVA.</span><h2>Eventos en la ciudad.</h2><p>Talleres, paseos y encuentros creativos. Visita su punto mientras el evento está activo para ganar un sello de Bunny.</p></div><div id="ar-event-list" class="ar-landmarks ar-events-list"></div><div id="ar-events-empty" class="ar-events-empty"><img loading="lazy" decoding="async" src="assets/rabbit.png" alt="Bunny preparando nuevos encuentros"><h3>Estamos preparando nuevos encuentros.</h3><p>Cuando se publique un evento, verás aquí su lugar, fecha y horario. Mientras tanto, Lima tiene landmarks por descubrir.</p><button type="button" data-ar-tab="mapa">Explorar landmarks ↗</button></div><p class="ar-map-note">Horarios de eventos en hora de Lima (UTC−5). Los sellos no son entradas ni reservas.</p></section>
 <section id="ar-pasaporte-panel" class="ar-panel" hidden><div class="ar-passport-heading"><span class="ar-kicker">PASAPORTE DE CURIOSIDAD</span><h2>Mi Pasaporte <span>🇵🇪</span></h2><p>Recuerdos de los lugares que miraste de otra manera.</p><strong id="ar-passport-count">Lima · 0/3 conejos</strong><progress id="ar-passport-progress" value="0" max="3" aria-label="Conejos encontrados en Lima"></progress></div><div id="ar-passport-grid" class="ar-passport-grid"></div><div class="ar-block-bank"><h3>Tus bloques para crear</h3><div id="ar-blocks"></div></div><p class="ar-map-note">Tu pasaporte se guarda en este navegador y funciona sin conexión después de la primera visita. Conserva los datos de la app para mantener tus sellos.</p></section>
 <section id="ar-mundo-panel" class="ar-panel" hidden><div class="ar-passport-heading"><span class="ar-kicker">UNA CURIOSIDAD POR DESCUBRIR</span><h2>Lugares del Perú.</h2><p>Después de Lima, Bunny seguirá recorriendo paisajes, historias y formas de construir en todo el país.</p></div><div class="ar-world-grid"><article><span>🏔️</span><img loading="lazy" decoding="async" src="assets/rabbit.png" alt="Silueta de Bunny"><h3>Machu Picchu</h3><p>Piedra, montaña y una ciudad que conversa con el paisaje.</p><small>⌑ Próximamente</small></article><article><span>🌋</span><img loading="lazy" decoding="async" src="assets/rabbit.png" alt="Silueta de Bunny"><h3>Arequipa</h3><p>Sillar, luz y arquitectura de la Ciudad Blanca.</p><small>⌑ Próximamente</small></article><article><span>🌿</span><img loading="lazy" decoding="async" src="assets/rabbit.png" alt="Silueta de Bunny"><h3>Iquitos</h3><p>Selva, ríos y nuevas maneras de orientarse.</p><small>⌑ Próximamente</small></article><article><span>🧱</span><img loading="lazy" decoding="async" src="assets/rabbit.png" alt="Silueta de Bunny"><h3>Chan Chan</h3><p>Adobe, patios y memoria construida.</p><small>⌑ Próximamente</small></article></div></section>
-<section id="city-dashboard" class="city-dashboard" hidden aria-labelledby="city-dashboard-title"><div class="city-dashboard-head"><div><span class="ar-kicker">ADMIN · BUNNY CITY</span><h2 id="city-dashboard-title">Diseña el tablero de tu ciudad.</h2><p>Crea landmarks, publica eventos y elige qué idea comparte Bunny.</p></div><div><button id="city-admin-blog" type="button" hidden>Dashboard del blog ↗</button><button id="city-admin-logout" type="button">Cerrar Admin ✕</button></div></div><p class="city-local-note">Versión local: los cambios se guardan en este navegador. Para publicar el mismo mapa y los eventos a todos hará falta conectar almacenamiento y autenticación de servidor.</p><div class="city-admin-grid"><form id="city-post-form" class="city-editor"><input id="city-post-id" type="hidden"><label>Tipo de punto<select id="city-post-type"><option value="landmark">Landmark · lugar de la ciudad</option><option value="event">Evento · encuentro con fecha</option></select></label><label>Nombre<input id="city-post-name" maxlength="100" required placeholder="Un lugar o un encuentro por descubrir"></label><label>Lugar / dirección<input id="city-post-area" maxlength="160" required placeholder="Distrito, espacio y dirección"></label><div class="city-coordinate-tools"><button id="city-pick-map" type="button" aria-pressed="false">Elegir punto en el plano ◎</button><button id="city-use-location" type="button">Usar mi ubicación</button></div><label>Latitud<input id="city-post-lat" type="number" step="any" min="-12.6" max="-11.65" required placeholder="−12.1200"></label><label>Longitud<input id="city-post-lng" type="number" step="any" min="-77.25" max="-76.65" required placeholder="−77.0300"></label><p id="city-coordinate-status" class="city-field-note" role="status">Puedes tocar el plano para colocar el punto. Revisa la ubicación antes de publicar.</p><div id="city-event-fields" class="city-event-fields" hidden><label>Empieza · hora de Lima<input id="city-post-start" type="datetime-local"></label><label>Termina · hora de Lima<input id="city-post-end" type="datetime-local"></label></div><label>Foto del post · opcional<input id="city-photo-upload" type="file" accept="image/jpeg,image/png,image/webp"></label><p id="city-photo-status" role="status">JPG, PNG o WebP · hasta 8 MB.</p><img loading="lazy" decoding="async" id="city-photo-preview" class="city-photo-preview" alt="Vista previa de la foto del post" hidden><button id="city-photo-remove" type="button" hidden>Quitar foto</button><label>Mensaje / misión de Bunny<textarea id="city-post-fact" rows="4" maxlength="700" required placeholder="¿Qué puede observar, aprender o crear quien visita este punto?"></textarea></label><label>Bloque de recompensa<select id="city-post-block"><option>Ideas</option><option>Encuentro</option><option>Sombra</option><option>Quincha</option><option>Luz</option></select></label><label>Enlace de información · opcional<input id="city-post-source" type="url" placeholder="https://..."></label><label class="city-publish"><input id="city-post-published" type="checkbox" checked> Publicar este punto</label><div class="city-editor-actions"><button id="city-post-save" type="submit">Guardar punto ✦</button><button id="city-post-cancel" type="button">Nuevo / limpiar</button></div><p id="city-admin-status" role="status"></p></form><div class="city-admin-entries"><div><h3>Tu tablero</h3><span id="city-admin-count"></span></div><div id="city-admin-list"></div></div></div></section>
+<section id="city-dashboard" class="city-dashboard" hidden aria-labelledby="city-dashboard-title"><div class="city-dashboard-head"><div><span class="ar-kicker">ADMIN · BUNNY CITY</span><h2 id="city-dashboard-title">Diseña el tablero de tu ciudad.</h2><p>Crea landmarks, publica eventos y elige qué idea comparte Bunny.</p></div><div><button id="city-admin-logout" type="button">Cerrar Admin ✕</button></div></div><p class="city-local-note">Versión local: los cambios se guardan en este navegador. Para publicar el mismo mapa y los eventos a todos hará falta conectar almacenamiento y autenticación de servidor.</p><div class="city-admin-grid"><form id="city-post-form" class="city-editor"><input id="city-post-id" type="hidden"><label>Tipo de punto<select id="city-post-type"><option value="landmark">Landmark · lugar de la ciudad</option><option value="event">Evento · encuentro con fecha</option></select></label><label>Nombre<input id="city-post-name" maxlength="100" required placeholder="Un lugar o un encuentro por descubrir"></label><label>Lugar / dirección<input id="city-post-area" maxlength="160" required placeholder="Distrito, espacio y dirección"></label><div class="city-coordinate-tools"><button id="city-pick-map" type="button" aria-pressed="false">Elegir punto en el plano ◎</button><button id="city-use-location" type="button">Usar mi ubicación</button></div><label>Latitud<input id="city-post-lat" type="number" step="any" min="-12.6" max="-11.65" required placeholder="−12.1200"></label><label>Longitud<input id="city-post-lng" type="number" step="any" min="-77.25" max="-76.65" required placeholder="−77.0300"></label><p id="city-coordinate-status" class="city-field-note" role="status">Puedes tocar el plano para colocar el punto. Revisa la ubicación antes de publicar.</p><div id="city-event-fields" class="city-event-fields" hidden><label>Empieza · hora de Lima<input id="city-post-start" type="datetime-local"></label><label>Termina · hora de Lima<input id="city-post-end" type="datetime-local"></label></div><label>Foto del post · opcional<input id="city-photo-upload" type="file" accept="image/jpeg,image/png,image/webp"></label><p id="city-photo-status" role="status">JPG, PNG o WebP · hasta 8 MB.</p><img loading="lazy" decoding="async" id="city-photo-preview" class="city-photo-preview" alt="Vista previa de la foto del post" hidden><button id="city-photo-remove" type="button" hidden>Quitar foto</button><label>Mensaje / misión de Bunny<textarea id="city-post-fact" rows="4" maxlength="700" required placeholder="¿Qué puede observar, aprender o crear quien visita este punto?"></textarea></label><label>Bloque de recompensa<select id="city-post-block"><option>Ideas</option><option>Encuentro</option><option>Sombra</option><option>Quincha</option><option>Luz</option></select></label><label>Enlace de información · opcional<input id="city-post-source" type="url" placeholder="https://..."></label><label class="city-publish"><input id="city-post-published" type="checkbox" checked> Publicar este punto</label><div class="city-editor-actions"><button id="city-post-save" type="submit">Guardar punto ✦</button><button id="city-post-cancel" type="button">Nuevo / limpiar</button></div><p id="city-admin-status" role="status"></p></form><div class="city-admin-entries"><div><h3>Tu tablero</h3><span id="city-admin-count"></span></div><div id="city-admin-list"></div></div></div></section>
 </section>
 <section id="about" class="page" hidden>
 <div class="studio-header-image"><img loading="lazy" decoding="async" src="assets/la-tuks-studio.webp" width="1672" height="941" alt="La Tuks con cabello rosa y estetoscopio junto al letrero de neón Tuks Studio"></div>
@@ -108,8 +245,8 @@
 <a href="#play/games"><span aria-hidden="true">✦</span>Videojuegos</a>
 <a href="#projects/teatro"><span aria-hidden="true">⌂</span>Teatro</a>
 <a href="#play/ruletas"><span aria-hidden="true">◇</span>Juegos creativos</a>
-<a href="#tienda/musica"><span aria-hidden="true">♫</span>Música</a><a href="#tienda/tukituks/boba-kit"><span aria-hidden="true">●</span>Comida creativa</a>
-<span class="interest-coming" aria-label="Fashion, próximamente"><span aria-hidden="true">✦</span>Fashion <small>Próximamente</small></span>
+<a href="#tienda/musica"><span aria-hidden="true">♫</span>Música</a><a href="https://tuksbubbles.vercel.app/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">●</span>Comida creativa</a>
+<a href="#projects/ropa" class="interest-coming" aria-label="Fashion, próximamente"><span aria-hidden="true">✦</span>Fashion <small>Próximamente</small></a>
 </div>
 </div>
 </section>
@@ -578,47 +715,6 @@
 </div>
 <p id="youtube-empty" class="episode-status">El primer episodio está en preparación. Visita el canal para conocer las publicaciones disponibles.</p>
 </section>
-<section id="blog" class="page" hidden>
-<section id="newsletter" class="blog-main-hero welcome-newsletter" aria-labelledby="newsletter-title">
-<div class="welcome-news-copy"><span class="eyebrow">MAROHE · ARTE · CREATIVIDAD · HISTORIA ♡</span><h1 id="newsletter-title">El arte, la creatividad y la <em>historia</em> también se diseñan.</h1><p>Crecimos pensando que el arte era para museos, la creatividad para unos pocos y la historia para los libros. Marohe es el recordatorio de que las tres pueden vivir en tu día a día. Te comparto procesos creativos, rituales chiquitos, ideas de arte y formas suaves de volver a ti.</p></div>
-</section>
-
-<section id="newsletter-dashboard" class="newsletter-dashboard" hidden aria-labelledby="newsletter-dashboard-title"><div class="newsletter-dashboard-head"><div><span class="eyebrow">SOLO ADMINISTRADORA</span><h2 id="newsletter-dashboard-title">Correos recibidos</h2><p>Copia los mails para subirlos manualmente a Substack y bórralos cuando termines.</p></div><button id="newsletter-dashboard-close" type="button">Cerrar ✕</button></div><form id="newsletter-admin-login" class="newsletter-admin-login"><label for="newsletter-admin-password">Contraseña del panel</label><input id="newsletter-admin-password" type="password" autocomplete="current-password" required><button type="submit">Entrar</button></form><div id="newsletter-admin-content" hidden><div class="newsletter-admin-actions"><button id="newsletter-copy" type="button">Copiar correos de esta página</button><button id="newsletter-refresh" type="button">Actualizar</button><button id="newsletter-admin-logout" type="button">Salir</button></div><p id="newsletter-count"></p><div id="newsletter-admin-list" class="newsletter-admin-list"></div><button id="newsletter-next" type="button" hidden>Ver más correos</button></div><p id="newsletter-admin-status" role="status" aria-live="polite"></p></section>
-
-<section id="blog-dashboard" class="blog-dashboard" hidden aria-labelledby="blog-dashboard-title">
-<div class="dashboard-head"><div><span class="eyebrow">ACCESO ADMINISTRADOR</span><h2 id="blog-dashboard-title">Dashboard del Blog</h2><p>Conserva tus entradas, crea borradores y decide qué aparece para tus lectores.</p></div><div><button id="blog-city-dashboard" type="button">Bunny City · eventos y landmarks ↗</button><button id="blog-admin-logout" type="button">Cerrar panel ✕</button></div></div>
-<div id="blog-dashboard-note" class="dashboard-note">Comprobando el almacenamiento del blog…</div>
-<div class="blog-storage-actions"><button id="blog-import-local" type="button" disabled>Importar entradas de este navegador</button><button id="blog-export-local" type="button">Descargar respaldo de mis entradas</button></div>
-<div class="dashboard-note">Los correos de la carta de Alpaca se administran en «Admin correos», al pie de la página. Puedes copiarlos para subirlos manualmente a Substack.</div>
-<label class="blog-backup-label">O importa un respaldo de otra versión de la web<input id="blog-import-backup" type="file" accept="application/json,.json"></label>
-<div class="dashboard-grid">
-<form id="blog-post-form" class="post-editor">
-<input id="blog-post-id" type="hidden">
-<label>Título<input id="blog-post-title" maxlength="100" required placeholder="Una idea que merece crecer"></label>
-<label>Categoría<select id="blog-post-category"><option>Creatividad</option><option>Diseño</option><option>Amor propio</option><option>Recetas</option><option>Historias</option></select></label>
-<label>Imagen<select id="blog-post-cover"><option value="assets/blog/post-mvlnktwz.jpg">No estás disperso. Eres polímata.</option><option value="assets/blog/post-mvlnnsmu.jpg">Especialistas y polímatas: dos formas distintas de ser profundo</option><option value="assets/welcome-mate-boba-purple.jpg">Boba morada</option><option value="assets/welcome-mate-boba-matcha.jpg">Matcha boba</option><option value="assets/welcome-mate-boba-pixel.jpg">Play boba</option><option value="assets/welcome-mate-kit-matcha.jpg">Kit de matcha</option><option value="assets/welcome-mate-kit-purple.jpg">Kit de boba morada</option><option value="assets/about-block-bunny.jpg">Block Mate (anterior)</option><option value="assets/build-world-kit.jpg">Construye tu mundo (anterior)</option><option value="assets/boba-taro-classic.jpg">Boba clásica (anterior)</option><option value="assets/parfait.jpg">Parfait (anterior)</option><option value="assets/episodio-lima.png">Bunny en Lima (anterior)</option><option value="assets/club-polimata-banner.jpg">Club (anterior)</option><option value="assets/clothing-peru.jpg">Ropa Perú (anterior)</option></select></label>
-<div class="blog-photo-field"><label>O sube tu propia foto<input id="blog-photo-upload" type="file" accept="image/jpeg,image/png,image/webp"></label><div class="blog-photo-preview"><img loading="lazy" decoding="async" id="blog-photo-preview" src="assets/about-block-bunny.jpg" alt="Vista previa de la portada"><button id="blog-photo-remove" type="button" hidden>Quitar foto</button></div><p id="blog-photo-status" role="status">JPG, PNG o WebP · hasta 8 MB. Se reduce automáticamente para guardarla en este dispositivo.</p></div>
-<label>Resumen<textarea id="blog-post-excerpt" rows="3" maxlength="240" required placeholder="Una invitación breve para abrir el artículo"></textarea></label>
-<label>Artículo<textarea id="blog-post-body" rows="10" maxlength="8000" required placeholder="Escribe aquí. Separa los párrafos con una línea en blanco."></textarea></label>
-<div class="blog-body-media"><label>Subir imagen dentro del artículo<input id="blog-body-upload" type="file" accept="image/jpeg,image/png,image/webp"></label><p>Coloca el cursor en el texto y elige una imagen. Su marcador indica dónde aparecerá; puedes moverlo entre los párrafos.</p><p id="blog-body-image-status" role="status">Hasta 4 imágenes por artículo. JPG, PNG o WebP · máximo 8 MB cada una.</p><div id="blog-body-images"></div><details><summary>Vista previa del artículo</summary><div id="blog-body-preview" class="blog-reader-body"></div></details></div>
-<label class="publish-toggle"><input id="blog-post-published" type="checkbox" checked> Publicar esta entrada</label>
-<div class="post-editor-actions"><button class="primary" type="submit">Guardar publicación ✦</button><button id="blog-post-cancel" type="button">Limpiar</button></div>
-<p id="blog-admin-status" role="status"></p>
-</form>
-<div class="admin-posts"><div class="admin-posts-heading"><h3>Publicaciones</h3><span id="blog-admin-count"></span></div><div id="blog-admin-list"></div></div>
-</div>
-</section>
-
-<h2 class="blog-section-title">Historias que vale la pena contar</h2>
-<div class="blog-toolbar">
-<label><span>Buscar</span><input id="blog-search" type="search" placeholder="Ideas, recetas, creatividad…"></label>
-<label><span>Tema</span><select id="blog-category-filter"><option value="todos">Todos los temas</option><option>Creatividad</option><option>Diseño</option><option>Amor propio</option><option>Recetas</option><option>Historias</option></select></label>
-</div>
-<div class="blog-sync-bar"><p id="blog-sync-status" role="status">Actualizando el blog…</p><button id="blog-refresh" type="button">Actualizar ↻</button></div>
-<div id="blog-posts" class="blog-post-grid" aria-live="polite"></div>
-<div id="blog-empty" class="blog-empty" hidden><span>◇</span><h2>No encontramos esa idea.</h2><p>Prueba otra palabra o vuelve a todos los temas.</p></div>
-
-</section>
 <section id="play" class="page play-page" hidden></section>
 </main>
 <footer>
@@ -631,7 +727,7 @@
 <a href="https://www.instagram.com/la_tuks/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de La Tuks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
 <a href="https://www.tiktok.com/@la.tuks" target="_blank" rel="noopener noreferrer" aria-label="TikTok de La Tuks"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.7 3c.2 1.5 1 2.8 2.3 3.7v3.1a8.1 8.1 0 0 1-3.1-1.2v6.7a5.8 5.8 0 1 1-5-5.7v3.1a2.7 2.7 0 1 0 1.9 2.6V3h3.9Z"/></svg></a>
 </div>
-<div class="footer-admin-links"><button id="blog-admin-open" class="footer-admin" type="button">Admin blog</button><button id="newsletter-admin-open" class="footer-admin" type="button">Admin correos</button><button id="city-admin-open" class="footer-admin" type="button">Admin AR City</button></div>
+<div class="footer-admin-links"><button id="newsletter-admin-open" class="footer-admin" type="button">Admin correos</button><button id="city-admin-open" class="footer-admin" type="button">Admin AR City</button></div>
 </footer>
 <dialog id="episode-dialog">
 <div class="dialog-head">
@@ -647,25 +743,21 @@
 <a class="primary" href="https://www.youtube.com/@missmarohe" target="_blank" rel="noopener">Visitar el canal de Bunny</a>
 </dialog>
 <dialog id="ar-camera-dialog" class="ar-camera-dialog" aria-labelledby="ar-camera-title"><video id="ar-video" autoplay muted playsinline aria-label="Vista en directo de tu cámara"></video><div class="ar-camera-top"><div><span>BUNNY CITY AR</span><h2 id="ar-camera-title">Encuentra a Bunny</h2></div><button id="ar-camera-close" type="button" aria-label="Cerrar cámara">✕</button></div><div class="ar-camera-stage"><div id="ar-voxel-bunny" class="ar-voxel-bunny" role="img" aria-label="Conejo blanco de bloques en 3D saltando"></div><div class="ar-bunny-shadow"></div></div><div class="ar-camera-bottom"><div class="ar-speech"><span>UN MENSAJE DE BUNNY ♡</span><p id="ar-camera-fact"></p><a id="ar-camera-source" target="_blank" rel="noopener">Sobre este lugar ↗</a></div><p id="ar-camera-status" role="status">Abriendo cámara…</p><button id="ar-collect" class="ar-pink-button" type="button" disabled>Encontré a Bunny ♡</button><small>Bunny 3D aparece sobre tu cámara. No se graban fotos ni videos.</small></div></dialog>
-<dialog id="blog-reader-dialog" class="blog-reader" aria-labelledby="blog-reader-title">
-<div class="dialog-head"><span id="blog-reader-category" class="eyebrow"></span><button id="blog-reader-close" type="button" aria-label="Cerrar artículo">✕</button></div>
-<img loading="lazy" decoding="async" id="blog-reader-cover" alt="">
-<time id="blog-reader-date"></time>
-<h2 id="blog-reader-title"></h2>
-<div id="blog-reader-body" class="blog-reader-body"></div>
-<div class="blog-share-row" aria-label="Compartir este artículo"><span>¿Te gustó esta idea?</span><button id="blog-share-native" type="button">Compartir ↗</button><a id="blog-share-facebook" target="_blank" rel="noopener">Facebook ↗</a><a id="blog-share-whatsapp" target="_blank" rel="noopener">WhatsApp ↗</a><button id="blog-share-copy" type="button">Copiar enlace</button><span id="blog-share-status" role="status" aria-live="polite"></span></div>
+<dialog id="city-auth" aria-labelledby="city-auth-title">
+  <div class="dialog-head">
+    <div><span class="eyebrow">LA TUKS · AR CITY</span><h2 id="city-auth-title">Administrar el mapa</h2></div>
+    <button id="city-auth-close" type="button" aria-label="Cerrar acceso al mapa">✕</button>
+  </div>
+  <p>Los cambios en el mapa se guardan en este navegador.</p>
+  <form id="city-auth-form" class="city-editor" method="dialog">
+    <label class="city-field-note">Contraseña de administración
+      <input id="city-auth-password" type="password" required autocomplete="current-password" autofocus>
+    </label>
+    <button id="city-auth-submit" class="primary city-field-note" type="submit">Entrar al panel</button>
+    <span id="city-auth-status" class="city-field-note" role="status"></span>
+  </form>
 </dialog>
-<dialog id="blog-admin-auth" class="blog-auth" aria-labelledby="blog-auth-title">
-<div class="dialog-head"><div><span class="eyebrow">SOLO ADMINISTRADORA</span><h2 id="blog-auth-title">Acceder al dashboard</h2></div><button id="blog-auth-close" type="button" aria-label="Cerrar acceso de administradora">✕</button></div>
-<p id="blog-auth-intro">Ingresa tu contraseña para administrar las publicaciones guardadas en este dispositivo.</p>
-<form id="blog-auth-form">
-<label>Contraseña<input id="blog-admin-password" type="password" minlength="8" autocomplete="current-password" required></label>
-<label id="blog-password-confirm-wrap" hidden>Repite la contraseña<input id="blog-admin-password-confirm" type="password" minlength="8" autocomplete="new-password"></label>
-<button class="primary" type="submit">Entrar al dashboard</button>
-<p id="blog-auth-status" role="status"></p>
-</form>
-<p class="blog-auth-note">La contraseña no se guarda como texto: se conserva una huella criptográfica dentro de este navegador.</p>
-</dialog>
+
 <dialog id="cart">
 <div class="dialog-head">
 <h2>Tu bolsa mágica</h2>
@@ -737,11 +829,10 @@
 </script>
 <script src="./src/js/about-map.js" defer>
 </script>
-<script src="./src/js/blog-content.js" defer></script>
-<script src="./src/js/blog-media.js" defer></script>
-<script src="./src/js/blog.js" defer></script>
+<script src="./src/js/music.js" defer></script>
 <script src="./src/js/newsletter.js" defer></script>
 <script src="./src/js/ar-engine.js" defer></script>
+<script src="./src/js/city-media.js" defer></script>
 <script src="./src/js/city-content.js" defer></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="./src/js/map-config.js"></script>
