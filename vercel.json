@@ -45,6 +45,7 @@
     }
   ],
   "buildCommand": "node scripts/build-music.js",
+  "outputDirectory": "public",
   "rewrites": [
     {
       "source": "/musica",

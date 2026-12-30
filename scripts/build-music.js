@@ -42,4 +42,10 @@ replaceOnce('fetchpriority="high"', 'loading="lazy"');
 replaceOnce('alt="" decoding="async" loading="lazy"', 'alt="" decoding="async" fetchpriority="high"');
 // Absolute local assets also work when the host accepts a trailing slash.
 page = page.replace(/(src|href|poster)="(?:\.\/)?(assets|src|vendor|manifest\.webmanifest)\b/g, '$1="/$2');
-fs.writeFileSync(path.join(root, 'musica.html'), page);
+// Publish only the browser files. Vercel handles api/ separately.
+const output = path.join(root, 'public');
+fs.mkdirSync(output, { recursive: true });
+for (const file of ['index.html', 'manifest.webmanifest', 'sw.js', 'assets', 'src', 'peliculas', 'vendor']) {
+  fs.cpSync(path.join(root, file), path.join(output, file), { recursive: true });
+}
+fs.writeFileSync(path.join(output, 'musica.html'), page);
