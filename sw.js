@@ -1,4 +1,4 @@
-const CACHE='latuks-v34';
+const CACHE='latuks-v35';
 // Keep installation tiny and reliable. Other pages and media cache after their first network load.
 const FILES=['./','./index.html','./manifest.webmanifest','./src/js/mate-art.js','./src/css/mate-games.css','./src/js/app.js','./src/css/music.css','./src/js/music.js','./src/js/city-media.js','./src/css/style.css','./src/css/refresh.css','./src/css/play-marohe.css','./src/js/play.js','./src/js/space-engine.js','./src/js/space-art.js','./src/js/space-games.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));

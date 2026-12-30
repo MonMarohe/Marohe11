@@ -26,6 +26,15 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/musica",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -33,6 +42,13 @@
       "source": "/blog/:path*",
       "destination": "/",
       "permanent": false
+    }
+  ],
+  "buildCommand": "node scripts/build-music.js",
+  "rewrites": [
+    {
+      "source": "/musica",
+      "destination": "/musica.html"
     }
   ]
 }

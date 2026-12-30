@@ -9,7 +9,19 @@ const canvas=$('#game'),ctx=canvas.getContext('2d'),rabbit=new Image();rabbit.sr
 const COLS=19,ROWS=13,SIZE=39,OX=(900-COLS*SIZE)/2,OY=54;
 const key=(x,y)=>`${x},${y}`,occupied=(list,x,y)=>list.some(p=>p.x===x&&p.y===y);
 function route(){
-  const hashParts=(location.hash.slice(1)||'inicio').split('/');
+  // Shared links need a distinct path. Keep legacy bookmarks and hash navigation working.
+  const musicPath=['/musica','/musica/','/musica.html'].includes(location.pathname);
+  const hashParts=(location.hash.slice(1)||(musicPath?'tienda/musica':'inicio')).split('/');
+  const music=hashParts[0]==='tienda' && hashParts[1]==='musica';
+  if(location.protocol!=='file:'){
+    if(music && (location.pathname!=='/musica' || location.hash)){
+      history.replaceState(history.state,'','/musica'+location.search);
+    }else if(!music && musicPath){
+      history.replaceState(history.state,'','/'+location.search+location.hash);
+    }
+  }
+  routedUrl=location.href;
+  document.title=music?'Canciones personalizadas · La Tuks Music':'La Tuks · Arte, creatividad y amor propio';
   let view=hashParts[0];
   const productId=view==='projects'&&/^[a-z0-9-]+$/.test(hashParts[1]||'')?`producto-${hashParts[1]}`:null;
   // Bookmarks for the former catalog now go directly to the official shop.
@@ -29,7 +41,7 @@ function route(){
   $$('#projects .welcome-store-group').forEach(group=>group.hidden=group.id!=='store-'+project);
 
   const shopProduct=name!=='tienda' ? null :
-    hashParts[1]==='amazonicare' ? 'fundamentos' :
+    ['libro','amazonicare'].includes(hashParts[1]) ? 'fundamentos' :
     hashParts[1]==='musica' ? 'cancion-personalizada' : null;
   $('#shop-catalog').hidden=!!shopProduct;
   $$('[data-shop-detail]').forEach(item=>item.hidden=item.dataset.shopDetail!==shopProduct);
@@ -51,10 +63,26 @@ document.addEventListener('click', event => {
     }
   });
 }, true);
-function updateBrandLabels(){
-  // Project labels live in the page markup so they remain clear without JavaScript.
+// Use the existing router in this tab so a trip to Shop doesn't erase the brief.
+for(const link of $$('a[href="/musica"]')){
+  link.addEventListener('click',event=>{
+    if(event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+    event.preventDefault();
+    if(location.protocol==='file:'){
+      location.hash='tienda/musica';
+      return;
+    }
+    history.pushState(null,'','/musica');
+    route();
+  });
 }
-addEventListener('hashchange',route);
+// Changing the path can trigger only popstate. Ordinary hash links may fire both.
+let routedUrl;
+function syncRoute(){
+  if(routedUrl!==location.href)route();
+}
+addEventListener('hashchange',syncRoute);
+addEventListener('popstate',syncRoute);
 function renderWorlds(){$('#world-list').innerHTML=worlds.map((w,i)=>`<button class="world-button ${i===current?'selected':''}" data-world="${i}" style="--world-color:${w.color}" ${i>progress.unlocked?'disabled':''}><span class="world-icon">${w.symbol}</span><span><strong>0${i+1} / ${w.name}</strong><small>${w.reward}</small></span><span class="world-state">${progress.won.includes(i)?'✓':i>progress.unlocked?'⌑':'·'}</span></button>`).join('');[...$('#world-list').querySelectorAll('[data-world]')].forEach(b=>b.onclick=()=>{current=Number(b.dataset.world);reset();renderWorlds()})}
 function reset(){state='ready';hearts=3;treeStock=3;collected=0;immuneUntil=0;tick=0;lastDir=[1,0];player={x:1,y:1};trees=[];grid=Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>x===0||y===0||x===COLS-1||y===ROWS-1?1:0));for(let y=2;y<ROWS-2;y+=2)for(let x=2;x<COLS-2;x++){if(x%4!==1&&x!==9)grid[y][x]=1}cubes=[{x:5,y:3},{x:9,y:5},{x:13,y:7},{x:5,y:9}];bombs=[{x:17,y:1},{x:17,y:11},{x:1,y:11}];sparks=new Set();for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(!grid[y][x]&&(x+y)%3===0&&!occupied(cubes,x,y)&&!(x===17&&y===11))sparks.add(key(x,y));total=sparks.size;$('#world-name').textContent=`0${current+1} / ${worlds[current].name.toUpperCase()} · ${worlds[current].place}`;overlay('ready');hud('Recoge las chispas y descubre otra ruta por el Perú.');draw()}
 function overlay(mode){const el=$('#game-overlay');el.hidden=false;const w=worlds[current];let title=`Encuentra tu<br>${w.reward.toLowerCase()}.`,text='Recoge las estrellas y empuja las cajas para abrirte paso. Esquiva las bombas y llega a la llama.',button='Jugar ▶';if(mode==='paused'){title='Una pequeña<br>pausa.';text='El descanso también tiene espacio en tu proceso creativo.<br>Tu mapa y tus ideas siguen aquí.';button='Continuar aventura'}if(mode==='lost'){title='La chispa<br>sigue en ti.';text='El ruido te alcanzó. Puedes probar otra ruta.<br>Los árboles de límites detienen a las bombas cercanas.';button='Volver a intentar'}if(mode==='won'){title=`¡Tu ${w.reward.toLowerCase()}<br>ha despertado!`;text=current===3?'¡Tu fuego creativo está encendido! Reuniste ideas, límites y nuevas rutas.':'Tu impulso creativo encontró otra forma de avanzar. Un nuevo mundo te espera.';button=current===3?'Jugar otra vez':'Explorar el siguiente mundo'}el.innerHTML=`<span class="eyebrow">CAPÍTULO 0${current+1} · ${w.place}</span><h2>${title}</h2><p>${text}</p><button id="start" class="primary">${button} <span>✦</span></button>${mode==='won'?'<a class="game-shop-cta" href="#tienda">Visita el Shop ↗</a>':''}<small>Flechas o WASD · Espacio para plantar · P para pausar</small>`;$('#start').onclick=()=>{if(state==='won'){if(current<3)current++;reset();renderWorlds()}else if(state==='lost')reset();state='playing';el.hidden=true;$('#pause').textContent='Ⅱ';hud('Recoge ideas ✦ · Evita el ruido · Tu fuego está abajo a la derecha.');canvas.focus();draw()}}
@@ -190,13 +218,12 @@ $('#install-help-close').onclick = () => $('#install-help').close(); $('#install
 installLabel();
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){let refreshed=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshed||!navigator.serviceWorker.controller)return;refreshed=true;location.reload()});navigator.serviceWorker.register('./sw.js').then(r=>r.update()).catch(()=>{});}
 if(document.modelContext?.registerTool){try{Promise.resolve(document.modelContext.registerTool({name:'read_game_progress',description:'Lee los mundos y recompensas del juego de este dispositivo.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({world:worlds[current].name,state,sparks:collected,total,hearts,rewards:progress.won.map(i=>worlds[i].reward)})})).catch(()=>{})}catch{}}
-renderProducts();renderCart();renderWorlds();reset();updateBrandLabels();route();
+renderProducts();renderCart();renderWorlds();reset();route();
 
 function applyLaTuksBranding(root=document.body){
   const rename=value=>typeof value==='string'?value.replace(/\bmarohe\b/gi,match=>match===match.toUpperCase()?'LA TUKS':'La Tuks'):value;
   const walk=node=>{if(node.nodeType===Node.TEXT_NODE){const next=rename(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next;return}if(node.nodeType!==Node.ELEMENT_NODE)return;['alt','aria-label','title','placeholder'].forEach(attribute=>{if(node.hasAttribute(attribute)){const next=rename(node.getAttribute(attribute));if(next!==node.getAttribute(attribute))node.setAttribute(attribute,next)}});node.childNodes.forEach(walk)};
   walk(root);
-  document.title='La Tuks · Arte, creatividad y amor propio';
 }
 addEventListener('DOMContentLoaded',()=>applyLaTuksBranding());
 

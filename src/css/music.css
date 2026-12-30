@@ -14,6 +14,12 @@
   font-family: 'DM Sans', sans-serif;
 }
 .shop-music-detail p { font-size: 16px; line-height: 1.65; color: #604a67; margin: 0; }
+.song-links { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.song-links .shop-back { margin: 0; white-space: nowrap; }
+.song-links > div { text-align: right; }
+#song-share { display: inline-flex; align-items: center; gap: 7px; padding: 9px 0; color: #823f6d; background: none; font-size: 14px; font-weight: 700; }
+#song-share:hover { text-decoration: underline; text-underline-offset: 4px; }
+#song-share-status { display: block; font-size: 14px; color: #604a67; overflow-wrap: anywhere; user-select: all; }
 .song-hero {
   display: grid;
   grid-template-columns: 1.02fr 1fr;

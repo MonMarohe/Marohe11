@@ -3,6 +3,22 @@
 (() => {
   const form = document.getElementById('song-form');
   if (!form) return;
+  const share = document.getElementById('song-share');
+  const feedback = document.getElementById('song-share-status');
+  const musicUrl = 'https://latuks.vercel.app/musica';
+  let clearFeedback;
+  share.hidden = false;
+  share.addEventListener('click', async () => {
+    clearTimeout(clearFeedback);
+    try {
+      await navigator.clipboard.writeText(musicUrl);
+      feedback.textContent = '¡Enlace copiado!';
+      clearFeedback = setTimeout(() => { feedback.textContent = ''; }, 3000);
+    } catch {
+      feedback.textContent = musicUrl;
+    }
+  });
+
   const fields = form.elements;
   const preview = document.getElementById('song-preview');
   const status = document.getElementById('song-status');
